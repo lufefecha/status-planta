@@ -187,6 +187,7 @@ const delArea=k=>S.maq.filter(m=>m.area===k);
 const todas=()=>AREAS.flatMap(([a])=>delArea(a));
 const evM=id=>S.ev.filter(e=>e.maq===id).sort((a,b)=>a.ts-b.ts);
 const ult=id=>{const l=evM(id);return l[l.length-1]||null};
+const ultProd=id=>{const l=evM(id);for(let i=l.length-1;i>=0;i--)if(!l[i].par)return l[i];return null};
 const tap=e=>e&&!e.par?Math.max(0,Math.round((num(e.vs)||0)-(num(e.va)??num(e.vs)??0))):0;
 const turnoDe=ts=>{const h=new Date(ts).getHours();return h>=6&&h<14?'Mañana':h>=14&&h<22?'Tarde':'Noche'};
 const iniTurno=ts=>{const d=new Date(ts),h=d.getHours();const x=new Date(d);x.setMinutes(0,0,0);if(h>=6&&h<14)x.setHours(6);else if(h>=14&&h<22)x.setHours(14);else{if(h<6)x.setDate(x.getDate()-1);x.setHours(22)}return x.getTime()};
@@ -211,7 +212,7 @@ function resumen(M,a,b,mo){const T={pz:0,kg:0,cav:0,cic:0,par:0,kcav:0,kcic:0,kp
 function ahora(M){let t=0,c=0,af=0,par=0;for(const m of M){const u=ult(m.id);if(!u)continue;if(u.par){par++;continue}c+=num(u.vs)||0;const n=tap(u);t+=n;if(n)af++}return{t,c,af,par}}
 // episodios de cavidades tapadas (misma referencia) y de paradas
 function episodios(id){const l=evM(id),out=[];let cur=null;
-  for(const e of l){const n=tap(e),ref=(e.prod||'').toUpperCase();
+  for(const e of l){if(e.par)continue;const n=tap(e),ref=(e.prod||'').toUpperCase();
     if(n>0){if(cur&&cur.ref===ref){cur.max=Math.max(cur.max,n);cur.n=n;if(e.mot)cur.mot=e.mot;if(e.obs)cur.obs=e.obs}
       else{if(cur){cur.fin=e.ts;out.push(cur)}cur={maq:id,ref,prod:e.prod,ini:e.ts,fin:null,n,max:n,mot:e.mot||'',obs:e.obs||'',vs:num(e.vs),resp:e.resp||'',respFin:''}}}
     else if(cur){cur.fin=e.ts;cur.respFin=e.resp||'';out.push(cur);cur=null}}
@@ -308,19 +309,20 @@ function rRegistrar(){const k=S.regArea,M=delArea(k),hechas=M.filter(m=>enTurno(
   <div class="prog"><i style="width:${M.length?hechas/M.length*100:0}%;background:${col}"></i></div></div>
   <div class="mgrid">`+M.map(m=>{const u=ult(m.id),t=tap(u),vs=num(u?.vs)||0,va=u&&!u.par?(num(u.va)??vs):0,ok=enTurno(m.id);
     const cls=!u?'':u.par?'p':t?'t':'';
-    const st=!u?'<span class="muted">Sin reportes aún</span>':u.par?`<span style="color:var(--par)">Parada${u.mot?' · '+esc(u.mot):''}</span>`:t?`<span style="color:var(--cav)">${t} tapada${t>1?'s':''}</span>`:'<span style="color:var(--ok)">Todas trabajando</span>';
+    const st=!u?'<span class="muted">Sin reportes aún</span>':u.par?`<span style="color:var(--par)">Parada${u.mot?' · '+esc(u.mot):''}</span>${tap(ultProd(m.id))?`<br><span style="color:var(--cav);font-size:13px">y ${tap(ultProd(m.id))} tapada${tap(ultProd(m.id))>1?'s':''} pendiente${tap(ultProd(m.id))>1?'s':''}</span>`:''}`:t?`<span style="color:var(--cav)">${t} tapada${t>1?'s':''}</span>`:'<span style="color:var(--ok)">Todas trabajando</span>';
     return`<button class="mq ${cls}" data-m="${m.id}"><b>${esc(m.n)}</b><small>${esc(u?.prod||'—')}</small>${vs&&!u.par?`<div class="dots">${Array.from({length:Math.min(vs,48)},(_,i)=>`<i class="${i>=va?'x':''}"></i>`).join('')}</div>`:''}<div class="st">${st}</div><span class="pend ${ok?'si':'no'}">${ok?'✓ Reportada':'Falta reportar'}</span></button>`}).join('')+'</div>';
   $('main').innerHTML=h}
 let F=null;
 function abrirReg(id){if(S.ops.length&&!S.ops.includes(S.resp))S.resp='';if(!S.resp.trim()){toast(S.ops.length?'Primero escoge tu nombre':'Primero escribe tu nombre');($('respSel')||$('resp'))?.focus();return}
-  const u=ult(id),ux=u&&u.par?evX(id).slice(-1)[0]:u;
-  F={maq:id,prod:ux?.prod||'',cs:ux?.cs??'',vs:ux?.vs??'',cr:ux?.cr??ux?.cs??'',va:u?(u.par?(ux.vs??''):(u.va??u.vs??'')):'',par:!!u?.par,mot:u&&u.par?u.mot||'':'',mots:u&&!u.par&&tap(u)?{...motsDe(u)}:{},obs:''};
+  const u=ult(id),lp=ultProd(id);
+  F={maq:id,prod:lp?.prod||u?.prod||'',cs:lp?.cs??u?.cs??'',vs:lp?.vs??u?.vs??'',cr:lp?.cr??lp?.cs??'',va:lp?(lp.va??lp.vs??''):(u?.vs??''),par:!!u?.par,mot:u&&u.par?u.mot||'':'',mots:lp&&tap(lp)?{...motsDe(lp)}:{},obs:''};
   $('shT').textContent=S.maq.find(x=>x.id===id).n;$('sheet').classList.add('on');pintarReg()}
 function pintarReg(){const m=S.maq.find(x=>x.id===F.maq),vs=num(F.vs),va=num(F.va),t=vs!=null&&va!=null&&va<vs?vs-va:0,u=ult(F.maq);
   const cs=num(F.cs),c=num(F.cr)||cs,g=gramos(F.prod),pzh=t&&cs?t*3600/cs:0,lento=cs&&c>cs*1.005?(c/cs-1)*100:0,pzc=lento&&va?va*3600*(1/cs-1/c):0,pzp=F.par&&vs&&cs?vs*3600/cs:0;
   const kgh=p=>g?` (${fmt(p*g/1000,1)} kg/h)`:'';
   $('shB').innerHTML=`<div class="muted" style="font-size:14px;font-weight:700">${ANAME[m.area]} · Turno ${turnoDe(Date.now())} · ${esc(S.resp)}${u?'<br>Último reporte: '+fecha(u.ts):''}</div>
   ${u?`<button class="btn s" id="igual">✓ Sigue igual que el último reporte</button><div class="muted" style="text-align:center;margin-top:8px">o cambia lo que sea distinto:</div>`:''}
+  ${u&&u.par&&!F.par&&tap(ultProd(F.maq))?`<div class="alert cav">Antes de parar tenía ${tap(ultProd(F.maq))} cavidad${tap(ultProd(F.maq))>1?'es':''} tapada${tap(ultProd(F.maq))>1?'s':''}. Si la arreglaron, sube las cavidades con +.</div>`:''}
   <div class="f"><label>1 · ¿Cómo está la máquina?</label><div class="estado"><button data-par="0" class="ok ${!F.par?'on':''}">Produciendo</button><button data-par="1" class="pa ${F.par?'on':''}">Parada</button></div></div>
   ${F.par?`${pzp?`<div class="alert par">Mientras esté parada se dejan de producir ~${fmt(pzp)} piezas por hora${kgh(pzp)}.</div>`:''}
   <div class="f"><label>2 · ¿Por qué está parada?</label><div class="chips">${S.motp.map(k=>`<button data-mot="${esc(k)}" class="${F.mot===k?'on':''}">${k}</button>`).join('')}</div></div>`
