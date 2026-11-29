@@ -95,7 +95,7 @@ nav.tabs button.on{color:var(--bl)}
 .mrow{display:flex;align-items:center;gap:8px;margin-top:7px}.mrow .mn{flex:1;min-height:50px;border:1.5px solid #cbd5e1;background:#fff;border-radius:12px;text-align:left;padding:8px 12px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.mrow .mn.on{border-color:var(--cav);background:var(--cavb);color:#9a3412}.mrow .mn b{min-width:30px;height:30px;border-radius:99px;background:var(--cav);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}.mrow .mm{width:50px;height:50px;flex:none;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font:900 24px 'Red Hat Display'}
 .estado{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .estado button{min-height:58px;border-radius:14px;border:2px solid #cbd5e1;background:#fff;font:900 18px "Red Hat Display"}
-.estado button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.estado button.pa.on{background:var(--par);border-color:var(--par);color:#fff}
+.estado button.cc.on{background:#7c3aed;border-color:#7c3aed;color:#fff}.estado button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.estado button.pa.on{background:var(--par);border-color:var(--par);color:#fff}
 .sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;margin-top:4px;max-height:260px;overflow:auto;box-shadow:0 12px 30px #0f172a33}
 .sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-bottom:1px solid var(--line);font-size:14.5px}
 .sug small{color:var(--mut)}
@@ -138,8 +138,8 @@ const ANAME=Object.fromEntries(AREAS);
 const DEF_CAT={"ip":[["ASA PEADI 33MM 4GR AMA -1",13,4],["ASA PEADI 45MM 7GR AZU -1",14.4,2],["CONO PP 13.5GR NEG",40,8],["E PEAD 3800CC 122GR BLA RC33 GENERICO",20,1],["E PET 1000CC 46,5GR AMB SE45",12,2],["PREF PET 103,5GR NAT RC45",50,8],["PREF PET 105GR BLA SE45",55,8],["PREF PET 10GR NAT RC18",21,12],["PREF PET 10GR NAT RC20",22,12],["PREF PET 12GR NAT RC26,7",16,16],["PREF PET 13,5GR NAT RC20",22,12],["PREF PET 13.5GR NAT RC20",22,12],["PREF PET 14GR NAT RC26,7 -1",19,16],["PREF PET 16,5GR NAT RC28L",22,16],["PREF PET 16GR NAT RC28/1881",20,16],["PREF PET 17GR NAT RC24",28.5,12],["PREF PET 18GR AMB RC28",22,16],["PREF PET 18GR NAT RC28",22,16],["PREF PET 18GR NAT RC28L",22,16],["PREF PET 19G NAT RC28/1881",28,16],["PREF PET 20,6GR NAT RC26,7",21,16],["PREF PET 20GR BLA RC24/410",27.5,8],["PREF PET 20GR NAT RC24/410 HF TRIANGULAR",27.5,12],["PREF PET 21GR NAT RC26,7",21,24],["PREF PET 22GR NAT RC24/410",32,8],["PREF PET 22GR NAT RC28",33,16],["PREF PET 22GR NAT RC28 HF",31,16],["PREF PET 22GR NAT RC28 HF-1",31,16],["PREF PET 23,5GR NAT RC26,7",24,24],["PREF PET 23GR NAT RC26,7",24,16],["PREF PET 24GR NAT RC24/410",30,12],["PREF PET 25GR NAT RC28",24,16],["PREF PET 26GR BLA SE45",24,8],["PREF PET 28GR AMB RC43 FOAMER",30,12],["PREF PET 28GR AZUL RC28 SUAV",27,16],["PREF PET 28GR BLA RC43 FOAMER",30,12],["PREF PET 28GR NAT RC28",27,16],["PREF PET 28GR NAT RC43 FOAMER",30,12],["PREF PET 28GR VER RC28 SUAV",27,16],["PREF PET 30,5GR NAT RC28",30,16],["PREF PET 30,5GR NAT RC28 + ADTVO",28,16],["PREF PET 30GR AMB SE45",24,8],["PREF PET 30GR AZUL RC28 SUAV",30,16],["PREF PET 30GR BLA RC45",24,8],["PREF PET 30GR BLA SE45",24,8],["PREF PET 30GR BLA SE45 EXP",24,8],["PREF PET 30GR NAT SE45",20,8],["PREF PET 30GR VER RC28 SUAV",30,16],["PREF PET 31GR NAT RC28/410",29.5,16],["PREF PET 32GR AMB RC28CR",26,16],["PREF PET 32GR NAT RC28CR",26,16],["PREF PET 34GR NAT RC28/410",30,16],["PREF PET 37,6GR NAT RC53MM",28,4],["PREF PET 38GR NAT RC33 HF",31,8],["PREF PET 39,5GR NAT RC45 PASTILLERO",32,8],["PREF PET 39GR NAT RC33",29,8],["PREF PET 42,5GR NAT RC28",38,16],["PREF PET 46,5GR AMB SE45",27,8],["PREF PET 46,5GR BLA SE45",28,8],["PREF PET 46,5GR BLA SE45 2,5% INVESA",28,8],["PREF PET 46,5GR BLA SE45 EXP",28,8],["PREF PET 46,5GR NAT SE45",28,8],["PREF PET 47GR NAT RC33",28,12],["PREF PET 53GR NAT RC33",38,12],["PREF PET 53GR NAT RC33 PCR 30%",40,12],["PREF PET 60GR NAT RC33",37.5,12],["PREF PET 62GR BLA SE45",48,8],["PREF PET 63,5GR BLA SE45",49,8],["PREF PET 63,5GR BLA SE45 EXP",49,8],["PREF PET 88GR NAT SE45",45,8],["PREF PET 8GR NAT RC26,7",22,16],["PREF PET 92GR NAT RC33",54,8],["TA PEAD 223GR MOR PINTURA MAQUILA",32,1],["TA PEAD 223GR NEG PINTURA MAQUILA",32,1],["TA PP 28MM 2,8GR BLA L/INC",14,8],["TA PP 28MM 2,8GR VER L/INC",12,8],["TA PP 80MM 12GR NAR RC CON LOGO CHOCO",18.6,8],["TSC PEADI 26,7MM 0,9GR AMA",7.5,8],["TSC PEADI 26,7MM 0,9GR BLA",7.5,8]],"ic":[["ADAP PP 9GR BLA RC45 ESTRIADO RETY",16,4],["ASA PEADI 33MM 4GR AMA -1",13,4],["ASA PEADI 33MM 4GR BLA -1",13,4],["ASA PEADI 45MM 7GR AZU -1",14.4,2],["ASA PEADI 45MM 7GR BLA -1",14.4,2],["CONO PP 13.5GR NEG",40,8],["PCTR PEAD 7 VER BOX BTC/TXP",18,2],["PCTR PEAD 7\" VER BOX BTC/TXP",120,1],["PCTR PEAD 7\" VER PIN BTC",120,1],["PCTR PEAD 9-5/8\" VER BOX BTC/TXP",134,1],["PCTR PEAD 9-5/8\" VER PIN BTC",134,1],["SERV - TA PP 45MM 9GR AZU L/INC VENAS FI",26,8],["ST PP 15GR NAT DOSIF INVESA",18,2],["T S/L PEAD 60MM 16GR AMA LI",26,4],["T S/L PEAD 60MM 16GR AZU LI",26,4],["T S/L PEAD 60MM 16GR BLA LI",26,4],["T S/L PEAD 60MM 16GR NAT LI",26,4],["T S/L PEAD 60MM 16GR ROJ LI",26,4],["T S/L PEAD 60MM 16GR VER LI",24,4],["T S/L PEADI 45MM 10,4GR ROJ INVESA",30,5],["T S/L PP 45MM 10,8GR BLA DE SEG",24,8],["T S/L PP 45MM 10,8GR ROJ DE SEG",22,8],["T S/L PP 51MM 10,8GR BLA",25,8],["T S/L PP 60MM 16GR AMA LI",26,4],["T S/L PP 60MM 16GR BLA LI",26,4],["T S/L PP 60MM 16GR NAT",26,4],["T S/L PP 60MM 16GR NAT LI",26,4],["T S/L PP 60MM 16GR NAT TEAM",26,4],["T S/L PP 60MM 16GR ROJ LI",26,4],["T S/L PP 60MM 16GR VER LI",26,4],["TA PEADI 18MM 1,2GR ROJ L/INC",12,8],["TA PEADI 33MM 2,6GR AMA L/INC SIN CORTAR",13,8],["TA PEADI 33MM 2,6GR AZU L/INC SIN CORTAR",12,8],["TA PEADI 33MM 2,6GR BLA L/INC SIN CORTAR",13,8],["TA PP 18MM 1,2GR BLA L/INC",12.8,8],["TA PP 28MM 2,8GR AMA L/INC",12,8],["TA PP 28MM 2,8GR BLA L/INC",14,8],["TA PP 28MM 2,8GR FUC L/INC",14,8],["TA PP 28MM 2,8GR ROJ L/INC",12,8],["TA PP 28MM 2,8GR VER L/INC",15.75,8],["TA PP 33MM 2,6GR AZU",12,8],["TA PP 33MM 2,6GR FUC",12,8],["TA PP 33MM 2,6GR NAT",12,8],["TA PP 33MM 8,7GR BLA OB INGLES",25,8],["TA PP 45MM 10GR BLA ARE DP45 PERLADO",24,8],["TA PP 45MM 10GR GRI ARE DP45 PERLADO",24,8],["TA PP 45MM 10GR NAT ARE DP45",24,8],["TA PP 45MM 9GR AZU L/INC VENAS FINAS",26,8],["TA PP 45MM 9GR BLA L/INC VENAS FINAS",26,8],["TA PP 53MM 10GR AVE BAYER",18,8],["TA PP 53MM 10GR AZU BAYER",18,8],["TA PP 53MM 10GR NAT BAYER",18,8],["TA PP 53MM 10GR NEG BAYER",18,8],["TA PP 53MM 10GR ROS BAYER",18,8],["TA PP 55MM 11GR AZU ARE PERLADO",18,8],["TA PP 55MM 11GR AZU LI",20,8],["TA PP 55MM 11GR AZU LI DEO PIES",19,8],["TA PP 55MM 11GR DOR ARE",19,8],["TA PP 55MM 11GR GRIS ARENADA SOLIDA",18,8],["TA PP 55MM 11GR GRIS PLATA ARENADA",19,8],["TA PP 55MM 11GR MOR ARE SILKAMEDIC",19,8],["TA PP 55MM 11GR NAR LI TRASL",19,8],["TA PP 55MM 11GR NAT ARE TRASL DOMED",19,8],["TA PP 55MM 11GR NEG LI PLENA JGB",18,8],["TA PP 55MM 11GR ROJ LI",20,8],["TP PEADI 12,5GR VER FILTRO BIOXTEND",28.8,4],["TP PEBD 18MM 0,5GR NAT DOSIFICADOR",13,8],["TP PP 60MM 6,2GR NAT FT CHICLE",25,4],["TSC PEADI 26,7MM 0,9GR AMA",7,8],["TSC PEADI 26,7MM 0,9GR AZU",6.2,8],["TSC PEADI 26,7MM 0,9GR BLA",6.2,8],["TSC PEADI 26,7MM 0,9GR NAT",6,8],["TSC PEADI 26,7MM 0,9GR ROJ",6,8]]};
 const DEF_MAQ=[{"id":"m22","n":"iny15","area":"ip","cat":"ip"},{"id":"m23","n":"iny13","area":"ip","cat":"ip"},{"id":"m24","n":"iny10","area":"ip","cat":"ip"},{"id":"m25","n":"iny9","area":"ip","cat":"ip"},{"id":"m26","n":"iny16","area":"ip","cat":"ic"},{"id":"m27","n":"iny17","area":"ip","cat":"ip"},{"id":"m28","n":"Inyc14","area":"ic","cat":"ic"},{"id":"m29","n":"Inyc8","area":"ic","cat":"ic"},{"id":"m30","n":"Inyc13","area":"ic","cat":"ic"},{"id":"m31","n":"Inyc9","area":"ic","cat":"ic"},{"id":"m32","n":"Inyc17","area":"ic","cat":"ic"}];
 const DEF_MOT=['Pin / noyo dañado','Cavidad obstruida','Material quemado','Fuga / goteo','Expulsor','Refrigeración','Rebaba','Esperando taller','Otro'];
-const DEF_MOTP=['Por taller','Cambio de molde','Cambio de color','Falta de material','Sin operario','Sin programa','Daño / falla','Otro'];
-const TIPOS=[['cav','Cavidades tapadas','#ea580c'],['cic','Ciclo lento','#ca8a04'],['par','Máquina parada','#dc2626']];
+const DEF_MOTP=['Por taller','Cambio de molde','Falta de material','Sin operario','Sin programa','Daño / falla','Otro'];
+const TIPOS=[['cav','Cavidades tapadas','#ea580c'],['cic','Ciclo lento','#ca8a04'],['col','Cambio de color','#7c3aed'],['par','Máquina parada','#dc2626']];
 const TNAME=Object.fromEntries(TIPOS.map(t=>[t[0],t[1]]));
 const KEY='spc_iny_v1';
 const $=id=>document.getElementById(id);
@@ -169,10 +169,10 @@ async function sync(){if(syncing)return;syncing=true;let fail=false;
   try{
     while(S.pend.length){const ev=S.ev.find(e=>e.id===S.pend[0]);if(!ev){S.pend.shift();continue}
       const r=await api('/eventos',{method:'POST',body:JSON.stringify(ev)});if(!r.ok){fail=true;break}S.pend.shift();guardar()}
-    if(S.cfgDirty&&PIN){const r=await api('/config',{method:'PUT',body:JSON.stringify({maq:S.maq,cat:S.cat,mot:S.mot,motp:S.motp,ops:S.ops,migColor:true})});if(r.ok)S.cfgDirty=false;else fail=true}
+    if(S.cfgDirty&&PIN){const r=await api('/config',{method:'PUT',body:JSON.stringify({maq:S.maq,cat:S.cat,mot:S.mot,motp:S.motp,ops:S.ops,migColor:true,migColor2:true})});if(r.ok)S.cfgDirty=false;else fail=true}
     const desde=new Date(Date.now()-100*864e5).toISOString().slice(0,10);
     const r=await api('/eventos?desde='+desde);if(r.ok){mezclar(await r.json());if(!S.desde||S.desde>desde)S.desde=desde}else fail=true;
-    if(!S.cfgDirty){const c=await api('/config');if(c.ok){const j=await c.json();if(j&&Array.isArray(j.maq)){S.maq=j.maq;S.cat=j.cat;if(Array.isArray(j.mot)&&j.mot.length)S.mot=j.mot;if(Array.isArray(j.motp)&&j.motp.length)S.motp=j.motp;if(!j.migColor&&!S.motp.includes('Cambio de color')){const i=S.motp.indexOf('Cambio de molde');S.motp.splice(i>=0?i+1:0,0,'Cambio de color')}if(Array.isArray(j.ops))S.ops=j.ops}}}
+    if(!S.cfgDirty){const c=await api('/config');if(c.ok){const j=await c.json();if(j&&Array.isArray(j.maq)){S.maq=j.maq;S.cat=j.cat;if(Array.isArray(j.mot)&&j.mot.length)S.mot=j.mot;if(Array.isArray(j.motp)&&j.motp.length)S.motp=j.motp;if(!j.migColor2)S.motp=S.motp.filter(x=>x!=='Cambio de color');if(Array.isArray(j.ops))S.ops=j.ops}}}
   }catch(e){fail=true}
   guardar();syncing=false;
   setSync(fail?(S.pend.length?`⏳ ${S.pend.length} reporte${S.pend.length>1?'s':''} por subir`:'⏳ Sin conexión · guardado en el celular'):'✓ Guardado en la nube',fail?'pend':'ok');
@@ -199,15 +199,16 @@ const motsTxt=m=>Object.entries(m).filter(([k,c])=>c>0).map(([k,c])=>c>1?`${k} �
 function evX(id){let last={};return evM(id).map(e=>{if(!e.par){last=e;return e}return{...e,prod:e.prod||last.prod,vs:e.vs??last.vs,cs:e.cs??last.cs}})}
 function tramos(id,a,b,fn){const l=evX(id);for(let i=0;i<l.length;i++){const e=l[i],t0=Math.max(e.ts,a),t1=Math.min(i+1<l.length?l[i+1].ts:Date.now(),b);if(t1>t0)fn(e,t0,t1)}}
 // pérdida = producción estándar − producción real, separada en cavidades, ciclo y paradas
-function perdida(id,a,b,mo){const r={pz:0,kg:0,cav:0,cic:0,par:0,kcav:0,kcic:0,kpar:0,std:0,hcav:0,hpar:0,ts:0,tcs:0,tcr:0};
+function perdida(id,a,b,mo){const r={pz:0,kg:0,cav:0,cic:0,par:0,col:0,kcav:0,kcic:0,kpar:0,kcol:0,hcol:0,std:0,hcav:0,hpar:0,ts:0,tcs:0,tcr:0};
   const add=(k,v)=>{if(mo&&v>0)mo[k]=(mo[k]||0)+v};
   tramos(id,a,b,(e,t0,t1)=>{const s=(t1-t0)/1000,vs=num(e.vs)||0,cs=num(e.cs)||num(e.cr),g=(gramos(e.prod)||0)/1000;if(!vs||!cs)return;const std=vs*s/cs;r.std+=std;
     if(e.par){r.par+=std;r.kpar+=std*g;r.hpar+=s/3600;add('Parada · '+(e.mot||'sin motivo'),std);return}
     const va=Math.min(vs,num(e.va)??vs),cr=num(e.cr)||cs,n=vs-va,pc=n*s/cs,pk=Math.max(0,va*s*(1/cs-1/cr));
     r.cav+=pc;r.cic+=pk;r.kcav+=pc*g;r.kcic+=pk*g;if(n)r.hcav+=n*s/3600;
+    if(e.cc){const pr=va*s/cr;r.col+=pr;r.kcol+=pr*g;r.hcol+=s/3600;add('Cambio de color',pr)}
     r.ts+=s;r.tcs+=s*cs;r.tcr+=s*cr;if(n&&e.mots){const ms=Object.entries(e.mots).filter(([k,c])=>c>0),tt=ms.reduce((x,[k,c])=>x+c,0);if(tt)ms.forEach(([k,c])=>add(k,pc*c/tt));else add('Tapada sin motivo',pc)}else add(e.mot||'Tapada sin motivo',pc);add('Ciclo lento',pk)});
-  r.pz=r.cav+r.cic+r.par;r.kg=r.kcav+r.kcic+r.kpar;return r}
-function resumen(M,a,b,mo){const T={pz:0,kg:0,cav:0,cic:0,par:0,kcav:0,kcic:0,kpar:0,std:0,hcav:0,hpar:0,ts:0,tcs:0,tcr:0};for(const m of M){const p=perdida(m.id,a,b,mo);for(const k in T)T[k]+=p[k]||0}
+  r.pz=r.cav+r.cic+r.par+r.col;r.kg=r.kcav+r.kcic+r.kpar+r.kcol;return r}
+function resumen(M,a,b,mo){const T={pz:0,kg:0,cav:0,cic:0,par:0,col:0,kcav:0,kcic:0,kpar:0,kcol:0,hcol:0,std:0,hcav:0,hpar:0,ts:0,tcs:0,tcr:0};for(const m of M){const p=perdida(m.id,a,b,mo);for(const k in T)T[k]+=p[k]||0}
   T.ef=T.std?(T.std-T.pz)/T.std*100:null;T.lento=T.tcs?(T.tcr/T.tcs-1)*100:null;return T}
 function ahora(M){let t=0,c=0,af=0,par=0;for(const m of M){const u=ult(m.id);if(!u)continue;if(u.par){par++;continue}c+=num(u.vs)||0;const n=tap(u);t+=n;if(n)af++}return{t,c,af,par}}
 // episodios de cavidades tapadas (misma referencia) y de paradas
@@ -218,6 +219,12 @@ function episodios(id){const l=evM(id),out=[];let cur=null;
     else if(cur){cur.fin=e.ts;cur.respFin=e.resp||'';out.push(cur);cur=null}}
   if(cur)out.push(cur);
   for(const ep of out){const p=perdida(id,ep.ini,ep.fin||Date.now());ep.pz=p.cav;ep.kg=p.kcav;ep.dur=(ep.fin||Date.now())-ep.ini}
+  return out}
+function colores(id){const l=evM(id).filter(e=>!e.par),out=[];let cur=null;
+  for(const e of l){if(e.cc){if(!cur)cur={maq:id,prod:e.prod,ini:e.ts,fin:null,obs:e.obs||'',resp:e.resp||'',respFin:''};else{cur.prod=e.prod;if(e.obs)cur.obs=e.obs}}
+    else if(cur){cur.fin=e.ts;cur.respFin=e.resp||'';out.push(cur);cur=null}}
+  if(cur)out.push(cur);
+  for(const ep of out){const p=perdida(id,ep.ini,ep.fin||Date.now());ep.pz=p.col;ep.kg=p.kcol;ep.dur=(ep.fin||Date.now())-ep.ini}
   return out}
 function paradas(id){const l=evX(id),out=[];let cur=null;
   for(const e of l){if(e.par){if(cur&&cur.mot===(e.mot||'')){if(e.obs)cur.obs=e.obs}else{if(cur){cur.fin=e.ts;out.push(cur)}cur={maq:id,prod:e.prod,ini:e.ts,fin:null,mot:e.mot||'',obs:e.obs||'',resp:e.resp||'',respFin:''}}}
@@ -310,12 +317,13 @@ function rRegistrar(){const k=S.regArea,M=delArea(k),hechas=M.filter(m=>enTurno(
   <div class="mgrid">`+M.map(m=>{const u=ult(m.id),t=tap(u),vs=num(u?.vs)||0,va=u&&!u.par?(num(u.va)??vs):0,ok=enTurno(m.id);
     const cls=!u?'':u.par?'p':t?'t':'';
     const st=!u?'<span class="muted">Sin reportes aún</span>':u.par?`<span style="color:var(--par)">Parada${u.mot?' · '+esc(u.mot):''}</span>${tap(ultProd(m.id))?`<br><span style="color:var(--cav);font-size:13px">y ${tap(ultProd(m.id))} tapada${tap(ultProd(m.id))>1?'s':''} pendiente${tap(ultProd(m.id))>1?'s':''}</span>`:''}`:t?`<span style="color:var(--cav)">${t} tapada${t>1?'s':''}</span>`:'<span style="color:var(--ok)">Todas trabajando</span>';
-    return`<button class="mq ${cls}" data-m="${m.id}"><b>${esc(m.n)}</b><small>${esc(u?.prod||'—')}</small>${vs&&!u.par?`<div class="dots">${Array.from({length:Math.min(vs,48)},(_,i)=>`<i class="${i>=va?'x':''}"></i>`).join('')}</div>`:''}<div class="st">${st}</div><span class="pend ${ok?'si':'no'}">${ok?'✓ Reportada':'Falta reportar'}</span></button>`}).join('')+'</div>';
+    const ccTxt=u&&!u.par&&u.cc?'<br><span style="color:#7c3aed;font-size:13px">🎨 En cambio de color</span>':'';
+    return`<button class="mq ${cls}" data-m="${m.id}"><b>${esc(m.n)}</b><small>${esc(u?.prod||'—')}</small>${vs&&!u.par?`<div class="dots">${Array.from({length:Math.min(vs,48)},(_,i)=>`<i class="${i>=va?'x':''}"></i>`).join('')}</div>`:''}<div class="st">${st}${ccTxt}</div><span class="pend ${ok?'si':'no'}">${ok?'✓ Reportada':'Falta reportar'}</span></button>`}).join('')+'</div>';
   $('main').innerHTML=h}
 let F=null;
 function abrirReg(id){if(S.ops.length&&!S.ops.includes(S.resp))S.resp='';if(!S.resp.trim()){toast(S.ops.length?'Primero escoge tu nombre':'Primero escribe tu nombre');($('respSel')||$('resp'))?.focus();return}
   const u=ult(id),lp=ultProd(id);
-  F={maq:id,prod:lp?.prod||u?.prod||'',cs:lp?.cs??u?.cs??'',vs:lp?.vs??u?.vs??'',cr:lp?.cr??lp?.cs??'',va:lp?(lp.va??lp.vs??''):(u?.vs??''),par:!!u?.par,mot:u&&u.par?u.mot||'':'',mots:lp&&tap(lp)?{...motsDe(lp)}:{},obs:''};
+  F={maq:id,prod:lp?.prod||u?.prod||'',cs:lp?.cs??u?.cs??'',vs:lp?.vs??u?.vs??'',cr:lp?.cr??lp?.cs??'',va:lp?(lp.va??lp.vs??''):(u?.vs??''),par:!!u?.par,mot:u&&u.par?u.mot||'':'',mots:lp&&tap(lp)?{...motsDe(lp)}:{},cc:!!(lp&&lp.cc&&!u?.par),obs:''};
   $('shT').textContent=S.maq.find(x=>x.id===id).n;$('sheet').classList.add('on');pintarReg()}
 function pintarReg(){const m=S.maq.find(x=>x.id===F.maq),vs=num(F.vs),va=num(F.va),t=vs!=null&&va!=null&&va<vs?vs-va:0,u=ult(F.maq);
   const cs=num(F.cs),c=num(F.cr)||cs,g=gramos(F.prod),pzh=t&&cs?t*3600/cs:0,lento=cs&&c>cs*1.005?(c/cs-1)*100:0,pzc=lento&&va?va*3600*(1/cs-1/c):0,pzp=F.par&&vs&&cs?vs*3600/cs:0;
@@ -332,6 +340,8 @@ function pintarReg(){const m=S.maq.find(x=>x.id===F.maq),vs=num(F.vs),va=num(F.v
   ${t?`<div class="alert cav">${t} cavidad${t>1?'es':''} tapada${t>1?'s':''} · se pierden ~${fmt(pzh)} piezas por hora${kgh(pzh)}</div>
   ${motRows(t)}`:(vs?'<div class="alert ok">✓ Todas las cavidades trabajando</div>':'')}
   <div class="f"><label for="cr">4 · Ciclo real que marca la máquina (s)</label><input id="cr" inputmode="decimal" value="${esc(F.cr)}"></div>
+  <div class="f"><label>5 · ¿Está haciendo cambio de color?</label><div class="estado"><button data-cc="0" class="ok ${!F.cc?'on':''}">No</button><button data-cc="1" class="cc ${F.cc?'on':''}">Sí, cambio de color</button></div></div>
+  ${F.cc?`<div class="alert" style="background:#f1ebff;color:#5b21b6">🎨 Mientras esté en cambio de color, lo que sale de la máquina cuenta como pérdida. Cuando ya salga producto bueno, repórtala con <b>No</b>.</div>`:''}
   ${lento?`<div class="alert cic">El ciclo va ${fmt(lento,1)}% más lento que el estándar · se pierden ~${fmt(pzc)} piezas por hora${kgh(pzc)}</div>`:''}`}
   <div class="f"><label for="obs">Observación (opcional)</label><textarea id="obs" rows="2" placeholder="Ej. se avisó a taller">${esc(F.obs)}</textarea></div>
   <button class="btn p" id="guardar">Guardar reporte</button>`}
@@ -345,15 +355,15 @@ function nuevoEv(base){const e={id:uid(),ts:Date.now(),turno:turnoDe(Date.now())
 function guardarReg(){if(F.par){if(!F.mot){toast('Escoge por qué está parada');return}return nuevoEv({par:true,mot:F.mot,prod:F.prod,vs:num(F.vs),cs:num(F.cs),obs:F.obs.trim()})}
   const vs=num(F.vs),va=num(F.va);if(!F.prod.trim()){toast('Escribe la referencia');return}if(vs==null||va==null){toast('Completa las cavidades');return}
   if(num(F.cr)==null){toast('Escribe el ciclo real');return}if(va>vs){toast('No pueden trabajar más cavidades de las que tiene el molde');return}if(va<vs){ajustarMots(vs-va);const tot=Object.values(F.mots).reduce((a,b)=>a+b,0);if(tot<vs-va){toast(vs-va-tot===vs-va?'Escoge el defecto de las cavidades tapadas':`Falta asignar el defecto de ${vs-va-tot} cavidad${vs-va-tot>1?'es':''}`);return}}
-  nuevoEv({prod:F.prod.trim(),vs,va,cs:num(F.cs),cr:num(F.cr),mot:va<vs?motsTxt(F.mots):'',...(va<vs?{mots:{...F.mots}}:{}),obs:F.obs.trim()})}
+  nuevoEv({prod:F.prod.trim(),vs,va,cs:num(F.cs),cr:num(F.cr),...(F.cc?{cc:true}:{}),mot:va<vs?motsTxt(F.mots):'',...(va<vs?{mots:{...F.mots}}:{}),obs:F.obs.trim()})}
 
 // ---------- historial ----------
 function rSeg(){const M=maqs(),B=byId();
-  const eps=[...M.flatMap(m=>episodios(m.id).map(e=>({...e,tipo:'cav'}))),...M.flatMap(m=>paradas(m.id).map(e=>({...e,tipo:'par'})))].sort((a,b)=>(a.fin?1:0)-(b.fin?1:0)||b.ini-a.ini).slice(0,150);
+  const eps=[...M.flatMap(m=>episodios(m.id).map(e=>({...e,tipo:'cav'}))),...M.flatMap(m=>colores(m.id).map(e=>({...e,tipo:'col'}))),...M.flatMap(m=>paradas(m.id).map(e=>({...e,tipo:'par'})))].sort((a,b)=>(a.fin?1:0)-(b.fin?1:0)||b.ini-a.ini).slice(0,150);
   let h=`<div class="seg">${[['all','Las dos áreas'],...AREAS].map(([k,t])=>`<button data-area="${k}" class="${AREA===k?'on':''}">${t}</button>`).join('')}</div>
   <div class="gh">Novedades · primero las abiertas</div>`;
   if(!eps.length)h+='<p class="empty">Todavía no hay cavidades tapadas ni paradas registradas.</p>';
-  h+=eps.map(e=>`<div class="card mt"><div class="ach"><h3>${esc(B[e.maq]?.n)} · ${e.tipo==='cav'?`<span style="color:var(--cav)">${e.max} cavidad${e.max>1?'es':''} tapada${e.max>1?'s':''}</span>`:'<span style="color:var(--par)">Parada</span>'}</h3>${e.fin?'<span class="tag ok">Resuelta</span>':'<span class="tag p">Abierta</span>'}</div>
+  h+=eps.map(e=>`<div class="card mt"><div class="ach"><h3>${esc(B[e.maq]?.n)} · ${e.tipo==='cav'?`<span style="color:var(--cav)">${e.max} cavidad${e.max>1?'es':''} tapada${e.max>1?'s':''}</span>`:e.tipo==='col'?'<span style="color:#7c3aed">Cambio de color</span>':'<span style="color:var(--par)">Parada</span>'}</h3>${e.fin?'<span class="tag ok">Resuelta</span>':'<span class="tag p">Abierta</span>'}</div>
    <div class="sub">${esc(e.prod||'')}</div>
    <div class="two" style="font-size:14.5px"><div><b>Desde</b><br>${fecha(e.ini)}</div><div><b>${e.fin?'Hasta':'Lleva'}</b><br>${e.fin?fecha(e.fin):durTxt(e.dur)}</div><div><b>Duración</b><br>${durTxt(e.dur)}</div><div><b>Pérdida</b><br>${fmt(e.pz)} pz · ${fmt(e.kg,1)} kg</div><div><b>Reportó</b><br>${esc(e.resp||'—')}</div><div><b>${e.fin?'Cerró':'Estado'}</b><br>${e.fin?esc(e.respFin||'—'):'Sigue abierta'}</div></div>
    ${e.mot?`<div style="margin-top:8px"><span class="tag ${e.tipo==='par'?'p':''}">${esc(e.mot)}</span></div>`:''}${e.obs?`<div class="muted" style="margin-top:6px;font-size:14px">${esc(e.obs)}</div>`:''}
@@ -374,8 +384,9 @@ async function asegurarMes(ym){const [a]=rangoMes(ymAnt(ym));const desde=new Dat
 function datosMes(ym){const [a,b]=rangoMes(ym),M=todas(),mo={},R=resumen(M,a,b,mo),[pa,pb]=rangoMes(ymAnt(ym)),RP=resumen(M,pa,pb),C=cumplimiento(M,a,b);
   const tap=M.flatMap(m=>episodios(m.id)).filter(e=>cruza(e,a,b)).map(e=>{const p=perdida(e.maq,Math.max(e.ini,a),Math.min(e.fin||Date.now(),b));return{...e,pz:p.cav,kg:p.kcav}}).sort((x,y)=>y.pz-x.pz);
   const par=M.flatMap(m=>paradas(m.id)).filter(e=>cruza(e,a,b)).map(e=>{const p=perdida(e.maq,Math.max(e.ini,a),Math.min(e.fin||Date.now(),b));return{...e,pz:p.par,kg:p.kpar}}).sort((x,y)=>y.pz-x.pz);
+  const col=M.flatMap(m=>colores(m.id)).filter(e=>cruza(e,a,b)).map(e=>{const p=perdida(e.maq,Math.max(e.ini,a),Math.min(e.fin||Date.now(),b));return{...e,pz:p.col,kg:p.kcol}}).sort((x,y)=>y.ini-x.ini);
   const reps=S.ev.filter(e=>e.ts>=a&&e.ts<b).length;
-  return{a,b,M,mo,R,RP,C,tap,par,reps}}
+  return{a,b,M,mo,R,RP,C,tap,par,col,reps}}
 function opers(a,b){const B=byId(),M={};for(const e of S.ev.filter(e=>e.ts>=a&&e.ts<b)){const k=(e.resp||'Sin nombre').trim(),o=M[k.toUpperCase()]||(M[k.toUpperCase()]={n:k,c:0,m:new Set(),t:new Set(),u:0});o.c++;o.m.add(B[e.maq]?.n||e.maq);o.t.add(iniTurno(e.ts));o.u=Math.max(o.u,e.ts)}
   return Object.values(M).sort((x,y)=>y.c-x.c).map(o=>({n:o.n,c:o.c,maq:[...o.m].join(', '),tur:o.t.size,u:o.u}))}
 function rInforme(){const L=meses();if(!MES||!L.includes(MES))MES=L[0];asegurarMes(MES);const D=datosMes(MES),{a,b,R,RP}=D;
@@ -399,6 +410,7 @@ function rInforme(){const L=meses();if(!MES||!L.includes(MES))MES=L[0];asegurarM
    <div class="card"><h3>Pérdida por máquina</h3><div class="sub">Piezas perdidas por causa</div><div class="fig" style="height:${Math.max(260,D.M.length*30+60)}px"><canvas id="g_maq"></canvas></div></div>
    <div class="card"><h3>Ciclo: estándar vs real</h3><div class="sub">Promedio del mes por máquina</div><div class="scroll">${tablaCiclos(D.M,a,b)}</div></div>
    <div class="card"><h3>Cavidades tapadas del mes</h3><div class="sub">${D.tap.length} novedades · de mayor a menor pérdida</div><div class="scroll">${tablaTapadas(D.tap.slice(0,15),false)}</div></div>
+   <div class="card"><h3>Cambios de color del mes</h3><div class="sub">${D.col.length} cambio${D.col.length===1?'':'s'} · ${fmt(R.col)} piezas · ${fmt(R.kcol,1)} kg perdidos</div><div class="scroll">${D.col.length?`<table class="tbl"><thead><tr><th>Máquina</th><th>Duró</th><th class="n">Pérdida</th></tr></thead><tbody>${D.col.slice(0,15).map(e=>`<tr><td><b>${esc(byId()[e.maq]?.n)}</b><div class="muted">${esc(e.prod||'')}</div></td><td>${durTxt(e.dur)}<div class="muted">desde ${fecha(e.ini)}${e.resp?'<br>reportó '+esc(e.resp):''}</div></td><td class="n">${fmt(e.pz)} pz<div class="muted">${fmt(e.kg,1)} kg</div></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Sin cambios de color en el mes.</p>'}</div></div>
    <div class="card"><h3>Paradas del mes</h3><div class="sub">${D.par.length} paradas · de mayor a menor pérdida</div><div class="scroll">${tablaParadas(D.par.slice(0,15))}</div></div>
    <div class="card"><h3>Reportes por operador</h3><div class="sub">Quién diligenció el formato en el mes</div><div class="scroll"><table class="tbl"><thead><tr><th>Operador</th><th class="n">Reportes</th><th class="n">Turnos</th><th>Máquinas</th></tr></thead><tbody>${opers(a,b).map(o=>`<tr><td><b>${esc(o.n)}</b></td><td class="n">${fmt(o.c)}</td><td class="n">${o.tur}</td><td class="muted">${esc(o.maq)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Sin reportes</td></tr>'}</tbody></table></div></div>
   </div>`;
@@ -434,7 +446,7 @@ async function pdfMes(){toast('Armando la presentación…');
   // 3 por área
   slide('Evaluación por área','Cómo le fue a cada área en el mes');
   const CA=AREAS.map(([k,n])=>{const ms=delArea(k);return[n,resumen(ms,a,b),cumplimiento(ms,a,b)]}),CT=[ 'Total',R,D.C];
-  tabla(36,['',...CA.map(x=>x[0]),'Total'],[['Eficiencia',...[...CA,CT].map(x=>pct(x[1].ef))],['Piezas perdidas',...[...CA,CT].map(x=>fmt(x[1].pz))],['  · por cavidades tapadas',...[...CA,CT].map(x=>fmt(x[1].cav))],['  · por ciclo lento',...[...CA,CT].map(x=>fmt(x[1].cic))],['  · por paradas',...[...CA,CT].map(x=>fmt(x[1].par))],['Kg perdidos',...[...CA,CT].map(x=>fmt(x[1].kg,1))],['Ciclo real vs estándar',...[...CA,CT].map(x=>lentoTxt(x[1].lento))],['Cumplimiento de reporte',...[...CA,CT].map(x=>pct(x[2].pct))]],
+  tabla(36,['',...CA.map(x=>x[0]),'Total'],[['Eficiencia',...[...CA,CT].map(x=>pct(x[1].ef))],['Piezas perdidas',...[...CA,CT].map(x=>fmt(x[1].pz))],['  · por cavidades tapadas',...[...CA,CT].map(x=>fmt(x[1].cav))],['  · por ciclo lento',...[...CA,CT].map(x=>fmt(x[1].cic))],['  · por cambio de color',...[...CA,CT].map(x=>fmt(x[1].col))],['  · por paradas',...[...CA,CT].map(x=>fmt(x[1].par))],['Kg perdidos',...[...CA,CT].map(x=>fmt(x[1].kg,1))],['Ciclo real vs estándar',...[...CA,CT].map(x=>lentoTxt(x[1].lento))],['Cumplimiento de reporte',...[...CA,CT].map(x=>pct(x[2].pct))]],
     {columnStyles:{0:{fontStyle:'bold',cellWidth:70},1:{halign:'right'},2:{halign:'right'},3:{halign:'right',fontStyle:'bold'}},styles:{fontSize:12,cellPadding:3}});
   {const y0=doc.lastAutoTable.finalY+5,hh=Math.min(Hh-14-y0,(W-24)*420/1600),ww=hh*1600/420;doc.addImage(img('area',1600,420),'PNG',12,y0,Math.min(W-24,ww),hh)}
   // 4 por día
@@ -461,10 +473,10 @@ async function pdfMes(){toast('Armando la presentación…');
 
 // ---------- excel ----------
 function csv(a,b){const B=byId();const q=v=>{v=v==null?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const rows=[['REPORTES DE OPERADORES'],['Fecha','Hora','Turno','Máquina','Área','Operador','Estado','Referencia','Gramos','Cav. molde','Cav. trabajando','Cav. tapadas','Ciclo std','Ciclo real','Motivo','Observación']];
-  for(const e of S.ev.filter(e=>e.ts>=a&&e.ts<b)){const d=new Date(e.ts),m=B[e.maq]||{};rows.push([d.toLocaleDateString('es-CO'),d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}),e.turno||turnoDe(e.ts),m.n||e.maq,ANAME[m.area]||'',e.resp||'',e.par?'Parada':'Produciendo',e.prod||'',fmt(gramos(e.prod),2),e.vs??'',e.par?'':e.va??'',tap(e)||'',e.cs??'',e.par?'':e.cr??'',e.mot||'',e.obs||''])}
-  rows.push([]);rows.push(['PÉRDIDAS POR MÁQUINA']);rows.push(['Máquina','Área','Eficiencia %','Piezas perdidas','Por cavidades','Por ciclo lento','Por paradas','Kg perdidos','Ciclo std prom.','Ciclo real prom.']);
-  for(const m of todas()){const R=resumen([m],a,b);rows.push([m.n,ANAME[m.area],R.ef==null?'':fmt(R.ef,1),Math.round(R.pz),Math.round(R.cav),Math.round(R.cic),Math.round(R.par),fmt(R.kg,1),R.ts?fmt(R.tcs/R.ts,1):'',R.ts?fmt(R.tcr/R.ts,1):''])}
+  const rows=[['REPORTES DE OPERADORES'],['Fecha','Hora','Turno','Máquina','Área','Operador','Estado','Referencia','Gramos','Cav. molde','Cav. trabajando','Cav. tapadas','Ciclo std','Ciclo real','Cambio de color','Motivo','Observación']];
+  for(const e of S.ev.filter(e=>e.ts>=a&&e.ts<b)){const d=new Date(e.ts),m=B[e.maq]||{};rows.push([d.toLocaleDateString('es-CO'),d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}),e.turno||turnoDe(e.ts),m.n||e.maq,ANAME[m.area]||'',e.resp||'',e.par?'Parada':'Produciendo',e.prod||'',fmt(gramos(e.prod),2),e.vs??'',e.par?'':e.va??'',tap(e)||'',e.cs??'',e.par?'':e.cr??'',e.cc?'Sí':'',e.mot||'',e.obs||''])}
+  rows.push([]);rows.push(['PÉRDIDAS POR MÁQUINA']);rows.push(['Máquina','Área','Eficiencia %','Piezas perdidas','Por cavidades','Por ciclo lento','Por cambio de color','Por paradas','Kg perdidos','Ciclo std prom.','Ciclo real prom.']);
+  for(const m of todas()){const R=resumen([m],a,b);rows.push([m.n,ANAME[m.area],R.ef==null?'':fmt(R.ef,1),Math.round(R.pz),Math.round(R.cav),Math.round(R.cic),Math.round(R.col),Math.round(R.par),fmt(R.kg,1),R.ts?fmt(R.tcs/R.ts,1):'',R.ts?fmt(R.tcr/R.ts,1):''])}
   rows.push([]);rows.push(['CAVIDADES TAPADAS']);rows.push(['Máquina','Referencia','Desde','Hasta','Duración (h)','Máx. tapadas','Motivo','Reportó','Cerró','Piezas perdidas','Kg perdidos']);
   for(const m of todas())for(const e of episodios(m.id).filter(e=>cruza(e,a,b)))rows.push([m.n,e.prod||'',fecha(e.ini),e.fin?fecha(e.fin):'Abierta',fmt(e.dur/36e5,1),e.max,e.mot,e.resp||'',e.respFin||'',Math.round(e.pz),fmt(e.kg,1)]);
   rows.push([]);rows.push(['PARADAS']);rows.push(['Máquina','Referencia','Motivo','Desde','Hasta','Duración (h)','Reportó','Cerró','Piezas perdidas','Kg perdidos']);
@@ -504,6 +516,7 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button')
   if(d.m){abrirReg(d.m);return}
   if(d.hist){verHist(d.hist);return}
   if(d.par!=null){const p=d.par==='1';if(p!==F.par){F.par=p;F.mot=''}pintarReg();return}
+  if(d.cc!=null){F.cc=d.cc==='1';pintarReg();return}
   if(d.mot){F.mot=d.mot;pintarReg();return}
   if(d.mm!=null){const vs=num(F.vs),va=num(F.va),t=vs!=null&&va!=null&&va<vs?vs-va:0,tot=Object.values(F.mots).reduce((a,b)=>a+b,0);
     if(t===1)F.mots={[d.mm]:1};else if(tot<t)F.mots[d.mm]=(F.mots[d.mm]||0)+1;else{toast('Ya asignaste todas. Usa − para quitar una');return}pintarReg();return}
