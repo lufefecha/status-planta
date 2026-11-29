@@ -92,6 +92,7 @@ nav.tabs button.on{color:var(--bl)}
 .chips{display:flex;flex-wrap:wrap;gap:7px}
 .chips button{border:1.5px solid #cbd5e1;background:#fff;border-radius:99px;padding:10px 14px;font-weight:800;font-size:14.5px;min-height:44px}
 .chips button.on{background:var(--cav);border-color:var(--cav);color:#fff}
+.mrow{display:flex;align-items:center;gap:8px;margin-top:7px}.mrow .mn{flex:1;min-height:50px;border:1.5px solid #cbd5e1;background:#fff;border-radius:12px;text-align:left;padding:8px 12px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.mrow .mn.on{border-color:var(--cav);background:var(--cavb);color:#9a3412}.mrow .mn b{min-width:30px;height:30px;border-radius:99px;background:var(--cav);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}.mrow .mm{width:50px;height:50px;flex:none;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font:900 24px 'Red Hat Display'}
 .estado{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .estado button{min-height:58px;border-radius:14px;border:2px solid #cbd5e1;background:#fff;font:900 18px "Red Hat Display"}
 .estado button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.estado button.pa.on{background:var(--par);border-color:var(--par);color:#fff}
@@ -192,6 +193,8 @@ const iniTurno=ts=>{const d=new Date(ts),h=d.getHours();const x=new Date(d);x.se
 const enTurno=id=>evM(id).some(e=>e.ts>=iniTurno(Date.now()));
 const fecha=ts=>new Date(ts).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
 const durTxt=ms=>{const h=ms/36e5;if(h<1)return Math.max(1,Math.round(ms/6e4))+' min';if(h<48)return fmt(h,1)+' h';return fmt(h/24,1)+' días'};
+const motsDe=e=>e&&e.mots&&typeof e.mots==='object'?e.mots:(e&&e.mot?{[e.mot]:Math.max(1,tap(e))}:{});
+const motsTxt=m=>Object.entries(m).filter(([k,c])=>c>0).map(([k,c])=>c>1?`${k} ×${c}`:k).join(' · ');
 function evX(id){let last={};return evM(id).map(e=>{if(!e.par){last=e;return e}return{...e,prod:e.prod||last.prod,vs:e.vs??last.vs,cs:e.cs??last.cs}})}
 function tramos(id,a,b,fn){const l=evX(id);for(let i=0;i<l.length;i++){const e=l[i],t0=Math.max(e.ts,a),t1=Math.min(i+1<l.length?l[i+1].ts:Date.now(),b);if(t1>t0)fn(e,t0,t1)}}
 // pérdida = producción estándar − producción real, separada en cavidades, ciclo y paradas
@@ -201,7 +204,7 @@ function perdida(id,a,b,mo){const r={pz:0,kg:0,cav:0,cic:0,par:0,kcav:0,kcic:0,k
     if(e.par){r.par+=std;r.kpar+=std*g;r.hpar+=s/3600;add('Parada · '+(e.mot||'sin motivo'),std);return}
     const va=Math.min(vs,num(e.va)??vs),cr=num(e.cr)||cs,n=vs-va,pc=n*s/cs,pk=Math.max(0,va*s*(1/cs-1/cr));
     r.cav+=pc;r.cic+=pk;r.kcav+=pc*g;r.kcic+=pk*g;if(n)r.hcav+=n*s/3600;
-    r.ts+=s;r.tcs+=s*cs;r.tcr+=s*cr;add(e.mot||'Tapada sin motivo',pc);add('Ciclo lento',pk)});
+    r.ts+=s;r.tcs+=s*cs;r.tcr+=s*cr;if(n&&e.mots){const ms=Object.entries(e.mots).filter(([k,c])=>c>0),tt=ms.reduce((x,[k,c])=>x+c,0);if(tt)ms.forEach(([k,c])=>add(k,pc*c/tt));else add('Tapada sin motivo',pc)}else add(e.mot||'Tapada sin motivo',pc);add('Ciclo lento',pk)});
   r.pz=r.cav+r.cic+r.par;r.kg=r.kcav+r.kcic+r.kpar;return r}
 function resumen(M,a,b,mo){const T={pz:0,kg:0,cav:0,cic:0,par:0,kcav:0,kcic:0,kpar:0,std:0,hcav:0,hpar:0,ts:0,tcs:0,tcr:0};for(const m of M){const p=perdida(m.id,a,b,mo);for(const k in T)T[k]+=p[k]||0}
   T.ef=T.std?(T.std-T.pz)/T.std*100:null;T.lento=T.tcs?(T.tcr/T.tcs-1)*100:null;return T}
@@ -311,7 +314,7 @@ function rRegistrar(){const k=S.regArea,M=delArea(k),hechas=M.filter(m=>enTurno(
 let F=null;
 function abrirReg(id){if(S.ops.length&&!S.ops.includes(S.resp))S.resp='';if(!S.resp.trim()){toast(S.ops.length?'Primero escoge tu nombre':'Primero escribe tu nombre');($('respSel')||$('resp'))?.focus();return}
   const u=ult(id),ux=u&&u.par?evX(id).slice(-1)[0]:u;
-  F={maq:id,prod:ux?.prod||'',cs:ux?.cs??'',vs:ux?.vs??'',cr:ux?.cr??ux?.cs??'',va:u?(u.par?(ux.vs??''):(u.va??u.vs??'')):'',par:!!u?.par,mot:u&&(u.par||tap(u))?u.mot||'':'',obs:''};
+  F={maq:id,prod:ux?.prod||'',cs:ux?.cs??'',vs:ux?.vs??'',cr:ux?.cr??ux?.cs??'',va:u?(u.par?(ux.vs??''):(u.va??u.vs??'')):'',par:!!u?.par,mot:u&&u.par?u.mot||'':'',mots:u&&!u.par&&tap(u)?{...motsDe(u)}:{},obs:''};
   $('shT').textContent=S.maq.find(x=>x.id===id).n;$('sheet').classList.add('on');pintarReg()}
 function pintarReg(){const m=S.maq.find(x=>x.id===F.maq),vs=num(F.vs),va=num(F.va),t=vs!=null&&va!=null&&va<vs?vs-va:0,u=ult(F.maq);
   const cs=num(F.cs),c=num(F.cr)||cs,g=gramos(F.prod),pzh=t&&cs?t*3600/cs:0,lento=cs&&c>cs*1.005?(c/cs-1)*100:0,pzc=lento&&va?va*3600*(1/cs-1/c):0,pzp=F.par&&vs&&cs?vs*3600/cs:0;
@@ -325,16 +328,22 @@ function pintarReg(){const m=S.maq.find(x=>x.id===F.maq),vs=num(F.vs),va=num(F.v
   <div class="two f"><div><label for="vs">Cavidades del molde</label><input id="vs" inputmode="numeric" value="${esc(F.vs)}"></div><div><label for="cs">Ciclo estándar (s)</label><input id="cs" inputmode="decimal" value="${esc(F.cs)}"></div></div>
   <div class="f"><label>3 · ¿Cuántas cavidades están trabajando?</label><div class="step"><button data-st="-1" aria-label="Una menos">−</button><input id="va" inputmode="numeric" value="${esc(F.va)}"><button data-st="1" aria-label="Una más">+</button></div></div>
   ${t?`<div class="alert cav">${t} cavidad${t>1?'es':''} tapada${t>1?'s':''} · se pierden ~${fmt(pzh)} piezas por hora${kgh(pzh)}</div>
-  <div class="f"><label>¿Por qué está${t>1?'n':''} tapada${t>1?'s':''}?</label><div class="chips">${S.mot.map(k=>`<button data-mot="${esc(k)}" class="${F.mot===k?'on':''}">${k}</button>`).join('')}</div></div>`:(vs?'<div class="alert ok">✓ Todas las cavidades trabajando</div>':'')}
+  ${motRows(t)}`:(vs?'<div class="alert ok">✓ Todas las cavidades trabajando</div>':'')}
   <div class="f"><label for="cr">4 · Ciclo real que marca la máquina (s)</label><input id="cr" inputmode="decimal" value="${esc(F.cr)}"></div>
   ${lento?`<div class="alert cic">El ciclo va ${fmt(lento,1)}% más lento que el estándar · se pierden ~${fmt(pzc)} piezas por hora${kgh(pzc)}</div>`:''}`}
   <div class="f"><label for="obs">Observación (opcional)</label><textarea id="obs" rows="2" placeholder="Ej. se avisó a taller">${esc(F.obs)}</textarea></div>
   <button class="btn p" id="guardar">Guardar reporte</button>`}
+function ajustarMots(t){let tot=Object.values(F.mots).reduce((a,b)=>a+b,0);for(const k of Object.keys(F.mots).reverse()){if(tot<=t)break;const q=Math.min(F.mots[k],tot-t);F.mots[k]-=q;tot-=q;if(!F.mots[k])delete F.mots[k]}}
+function motRows(t){ajustarMots(t);const tot=Object.values(F.mots).reduce((a,b)=>a+b,0),falta=t-tot;
+  const lista=[...S.mot,...Object.keys(F.mots).filter(k=>!S.mot.includes(k))];
+  return`<div class="f"><label>¿Por qué ${t>1?'están tapadas':'está tapada'}? ${t>1?'Toca el defecto de cada cavidad':'Toca el defecto'}</label>
+  <div class="muted" style="font-size:14px;font-weight:800;color:${falta?'var(--cav)':'var(--ok)'}">${falta?`Faltan ${falta} de ${t} por asignar`:`✓ ${t} de ${t} asignada${t>1?'s':''}`}</div>
+  ${lista.map(k=>{const c=F.mots[k]||0;return`<div class="mrow"><button class="mn${c?' on':''}" data-mm="${esc(k)}"><span>${esc(k)}</span>${c?`<b>${c}</b>`:''}</button>${c&&t>1?`<button class="mm" data-mmr="${esc(k)}" aria-label="Quitar una">−</button>`:''}</div>`}).join('')}</div>`}
 function nuevoEv(base){const e={id:uid(),ts:Date.now(),turno:turnoDe(Date.now()),maq:F.maq,resp:S.resp.trim(),...base};S.ev.push(e);S.pend.push(e.id);guardar();$('sheet').classList.remove('on');render();toast('✓ Reporte guardado');sync()}
 function guardarReg(){if(F.par){if(!F.mot){toast('Escoge por qué está parada');return}return nuevoEv({par:true,mot:F.mot,prod:F.prod,vs:num(F.vs),cs:num(F.cs),obs:F.obs.trim()})}
   const vs=num(F.vs),va=num(F.va);if(!F.prod.trim()){toast('Escribe la referencia');return}if(vs==null||va==null){toast('Completa las cavidades');return}
-  if(num(F.cr)==null){toast('Escribe el ciclo real');return}if(va>vs){toast('No pueden trabajar más cavidades de las que tiene el molde');return}if(va<vs&&!F.mot){toast('Escoge por qué están tapadas');return}
-  nuevoEv({prod:F.prod.trim(),vs,va,cs:num(F.cs),cr:num(F.cr),mot:va<vs?F.mot:'',obs:F.obs.trim()})}
+  if(num(F.cr)==null){toast('Escribe el ciclo real');return}if(va>vs){toast('No pueden trabajar más cavidades de las que tiene el molde');return}if(va<vs){ajustarMots(vs-va);const tot=Object.values(F.mots).reduce((a,b)=>a+b,0);if(tot<vs-va){toast(vs-va-tot===vs-va?'Escoge el defecto de las cavidades tapadas':`Falta asignar el defecto de ${vs-va-tot} cavidad${vs-va-tot>1?'es':''}`);return}}
+  nuevoEv({prod:F.prod.trim(),vs,va,cs:num(F.cs),cr:num(F.cr),mot:va<vs?motsTxt(F.mots):'',...(va<vs?{mots:{...F.mots}}:{}),obs:F.obs.trim()})}
 
 // ---------- historial ----------
 function rSeg(){const M=maqs(),B=byId();
@@ -494,6 +503,9 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button')
   if(d.hist){verHist(d.hist);return}
   if(d.par!=null){const p=d.par==='1';if(p!==F.par){F.par=p;F.mot=''}pintarReg();return}
   if(d.mot){F.mot=d.mot;pintarReg();return}
+  if(d.mm!=null){const vs=num(F.vs),va=num(F.va),t=vs!=null&&va!=null&&va<vs?vs-va:0,tot=Object.values(F.mots).reduce((a,b)=>a+b,0);
+    if(t===1)F.mots={[d.mm]:1};else if(tot<t)F.mots[d.mm]=(F.mots[d.mm]||0)+1;else{toast('Ya asignaste todas. Usa − para quitar una');return}pintarReg();return}
+  if(d.mmr!=null){if(F.mots[d.mmr]>1)F.mots[d.mmr]--;else delete F.mots[d.mmr];pintarReg();return}
   if(d.st){const vs=num(F.vs),v=(num(F.va)??vs??0)+(+d.st);F.va=String(Math.max(0,vs!=null?Math.min(vs,v):v));pintarReg();return}
   if(d.pick!=null){const m=S.maq.find(x=>x.id===F.maq),p=S.cat[m.cat][+d.pick];F.prod=p[0];F.cs=p[1];F.vs=p[2];F.va=p[2];F.cr=p[1];pintarReg();return}
   if(d.ec){ecat=d.ec;render();return}
