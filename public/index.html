@@ -1,1 +1,562 @@
-<!DOCTYPE html><meta charset="utf-8"><title>Nube Soluciones Plásticas</title><p style="font:18px system-ui;margin:40px">☁️ Nube de Status Planta y Cavidades Inyección funcionando.</p>
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4b">
+<title>Status Planta Soluciones Plásticas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+<style>
+/* VOICE: herramienta de planta, directa, para usar caminando entre máquinas
+   IDEA: tablero de control de planta: semáforo por máquina
+   PICTURE: el tablero de resumen con los números grandes y el mapa de máquinas por color
+   COLOUR and TYPE: azul oxford #0b1f4b, verde operativa, rojo parada, azul mantenimiento; Red Hat
+   LAYOUT: una columna de teléfono; resumen arriba, máquina en tarjeta, botones abajo */
+:root{--navy:#0b1f4b;--navy2:#13306e;--bg:#eef2f8;--card:#fff;--ink:#0d1626;--mut:#5d6b82;--line:#d9e0ec;
+--ok:#0f9d58;--okb:#e3f6ec;--st:#e0262b;--stb:#fde8e8;--mt:#1e6fe0;--mtb:#e5efff;--na:#8a96a8;--nab:#eef1f5;--acc:#ffb400}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:16px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:#f6f8fc;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-height:46px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--mt);background:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:0 0 5px}
+.top{background:var(--navy);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 16px}
+.wrap{max-width:640px;margin:0 auto}
+.tbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tbar>div:first-child{flex:1 1 100%!important}.tbar .ibtn{flex:1 1 auto}#bAjustes{flex:0 0 48px}
+.tbar h1{font-size:19px;flex:1}
+#sync{opacity:.95;font-weight:700}#sync.pend{color:#ffd27a}#sync.ok{color:#9ff0bf}
+.tbar small{display:block;font:600 13px "Red Hat Text";opacity:.75;margin-top:3px}
+.ibtn{height:44px;min-width:44px;padding:0 11px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font-weight:700;font-size:14px}
+.meta{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:12px}
+.meta select,.meta input{background:#ffffff14;border-color:#ffffff33;color:#fff;min-height:42px;padding:8px 10px;font-size:15px}
+.meta select option{color:#000}
+.meta input::placeholder{color:#ffffff99}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.kpi{border:0;border-radius:14px;padding:10px 6px 8px;text-align:center;background:#ffffff12;color:#fff}
+.kpi b{display:block;font:900 clamp(28px,9vw,40px)/1 "Red Hat Display";}
+.kpi span{font-size:12px;font-weight:700;opacity:.9}
+.kpi.ok b{color:#4ade80}.kpi.st b{color:#ff6b6b}.kpi.mt b{color:#7fb2ff}.kpi.na b{color:#c9d2df}
+.kpi.on{background:#ffffff2e;box-shadow:inset 0 0 0 2px #fff}
+.prog{height:8px;border-radius:9px;background:#ffffff22;margin-top:12px;overflow:hidden;display:flex}
+.prog i{display:block;height:100%}
+.alerts{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.al{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.al em{font-style:normal;font-weight:800;white-space:nowrap;padding-top:4px}
+.al div{display:flex;flex-wrap:wrap;gap:5px}
+.pill{border:0;border-radius:99px;padding:5px 11px;font-size:13px;font-weight:800;white-space:nowrap}
+.pill.st{background:var(--st);color:#fff}.pill.mt{background:var(--mt);color:#fff}
+main{padding:14px 14px 0}
+.map{background:var(--card);border-radius:18px;padding:12px;box-shadow:0 1px 2px #0b1f4b14}
+.map h3{font-size:13px;text-transform:none;color:var(--mut);margin:10px 2px 6px;font-family:"Red Hat Text";font-weight:800;display:flex;justify-content:space-between}
+.map h3:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.mq{border:2px solid transparent;border-radius:10px;padding:8px 4px;font-size:13px;font-weight:800;text-align:center;background:var(--nab);color:#3c475a;min-height:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mq.ok{background:var(--okb);color:#0a6b3c}.mq.st{background:var(--st);color:#fff}.mq.tl{background:#9a1418;color:#fff}.mq.mt{background:var(--mt);color:#fff}
+.mq.cur{border-color:var(--navy);box-shadow:0 0 0 2px #fff inset}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 2px 10px #0b1f4b14;border-top:8px solid var(--na)}
+.card.ok{border-top-color:var(--ok)}.card.st{border-top-color:var(--st)}.card.mt{border-top-color:var(--mt)}
+.chead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.chead h2{font-size:30px}
+.chead span{font-size:13px;color:var(--mut);font-weight:700;text-align:right}
+.est{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.est button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:clamp(11.5px,3.3vw,14px);letter-spacing:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.est button i{width:14px;height:14px;border-radius:50%;display:block}
+.est .b-ok i{background:var(--ok)}.est .b-st i{background:var(--st)}.est .b-mt i{background:var(--mt)}.est .b-tl i{background:#9a1418}
+.est .b-tl.on{background:#9a1418;border-color:#9a1418;color:#fff}
+.est .b-ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.est .b-st.on{background:var(--st);border-color:var(--st);color:#fff}
+.est .b-mt.on{background:var(--mt);border-color:var(--mt);color:#fff}
+.est button.on i{background:#fff}
+.f{margin-top:12px;position:relative}
+.mots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}.mot{border:2px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;font-weight:800;font-size:14px;min-height:40px}.mot.on{background:var(--st);border-color:var(--st);color:#fff}
+.pill small{font-weight:700;opacity:.9}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:1.5px solid var(--line);border-radius:12px;margin-top:4px;box-shadow:0 10px 30px #0b1f4b26;max-height:280px;overflow:auto}
+.sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.sug button small{color:var(--mut);font-weight:700}
+.tapb{margin-top:12px;background:#fff1e6;color:#9a3412;border-radius:14px;padding:12px 14px;font-weight:800}.tapb small{font-weight:600}
+.segc{margin-top:12px;background:#eef3ff;color:#173a7a;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4}
+.sg{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;border-left:6px solid var(--na)}.sg.tl{border-left-color:#9a1418}.sg.st{border-left-color:var(--st)}.sg.mt{border-left-color:var(--mt)}.sg.cv{border-left-color:#ea580c}.sg b{font-size:17px}.sg .d{float:right;font:900 20px 'Red Hat Display';color:var(--navy)}.sg small{color:var(--mut);display:block;margin-top:2px}
+.eff{margin-top:12px;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;background:var(--nab)}
+.eff b{font:900 28px "Red Hat Display"}
+.eff.g{background:var(--okb);color:#0a6b3c}.eff.y{background:#fff4d6;color:#8a5a00}.eff.r{background:var(--stb);color:#a3161a}
+.foto{margin-top:12px}
+.foto img{width:100%;max-height:260px;object-fit:cover;border-radius:14px;display:block}
+.fbtn{width:100%;min-height:50px;border-radius:14px;border:2px dashed var(--line);background:#f6f8fc;font-weight:800;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:8px}
+.frow{display:flex;gap:8px;margin-top:8px}.frow button{flex:1}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.nav .wrap{display:grid;grid-template-columns:60px 1fr 96px;gap:8px}
+.btn{min-height:54px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:17px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#1d1400}
+.btn.n{background:var(--navy);border-color:var(--navy);color:#fff;font-size:15px}
+.btn:disabled{opacity:.35}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-weight:700;font-size:14px;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.sheet{position:fixed;inset:0;z-index:50;background:#0b1f4b99;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .in{background:var(--bg);width:100%;max-width:640px;max-height:92vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.shead{background:var(--navy);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.shead h3{flex:1;font-size:19px}
+.tabs{display:flex;gap:6px;padding:12px 14px 0;flex-wrap:wrap}
+.tabs button{border:0;border-radius:99px;padding:9px 14px;background:#fff;font-weight:800;font-size:14px;color:var(--mut)}
+.tabs button.on{background:var(--navy);color:#fff}
+.sbody{overflow:auto;padding:12px 14px calc(20px + env(safe-area-inset-bottom))}
+.ed{background:#fff;border-radius:14px;padding:12px;margin-bottom:8px}
+.ed .r1{display:flex;gap:8px}
+.del{width:46px;flex:none;border-radius:12px;border:0;background:var(--stb);color:var(--st);font-weight:900;font-size:18px}
+.add{background:#fff;border:2px dashed var(--navy2);border-radius:16px;padding:14px;margin:14px 0}
+.add h4{margin:0 0 10px;font:900 16px "Red Hat Display";color:var(--navy)}
+.gh{font:800 13px "Red Hat Text";color:var(--mut);margin:16px 2px 8px;text-transform:uppercase;letter-spacing:.04em}
+.lnk{border:0;background:none;color:var(--st);font-weight:800;padding:12px 0;width:100%}
+.flash{animation:fl 1.6s}
+@keyframes fl{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:none}}
+.hi{background:#fff;border-radius:14px;padding:12px;margin-bottom:8px}.hi b{font-size:16px}.hi .c{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}.hi .c span{border-radius:99px;padding:3px 9px;font-size:13px;font-weight:800}.hi .acts{display:flex;gap:8px}.hi .acts button{flex:1;min-height:44px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800}
+.hint{background:#fff4d6;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px;display:flex;gap:10px;align-items:center}
+.hint button{flex:none;min-width:52px;min-height:44px;border:0;background:var(--navy);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header class="top"><div class="wrap">
+  <div class="tbar"><div style="flex:1"><h1>Status Planta</h1><small id="sub">Soluciones Plásticas · Cartagena</small><small id="sync">☁︎ …</small></div>
+  <button class="ibtn" id="bSeg">Seguimiento</button><button class="ibtn" id="bHist">Historial</button><button class="ibtn" id="bAjustes" aria-label="Editar datos">⚙︎</button><button class="ibtn" id="bNuevo">Nuevo</button></div>
+  <div class="meta"><select id="turno" aria-label="Turno"><option value="">Turno…</option><option>Mañana</option><option>Tarde</option><option>Noche</option></select>
+  <input id="resp" placeholder="Responsable del recorrido" aria-label="Responsable"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="prog" id="prog"></div>
+  <div class="alerts" id="alerts"></div>
+</div></header>
+<main class="wrap">
+  <div id="hint"></div>
+  <section class="map" id="map"></section>
+  <section class="card" id="card"></section>
+</main>
+<nav class="nav"><div class="wrap">
+  <button class="btn" id="bPrev" aria-label="Anterior">◀</button>
+  <button class="btn p" id="bNext">Siguiente ▶</button>
+  <button class="btn n" id="bPdf">PDF</button>
+</div></nav>
+<div class="sheet" id="sheet"><div class="in">
+  <div class="shead"><h3>Editar datos</h3><button class="ibtn" id="bCerrar" aria-label="Cerrar">✕</button></div>
+  <div class="tabs" id="etabs"></div>
+  <div class="sbody" id="ebody"></div>
+</div></div>
+<input type="file" id="fileIn" accept="image/*" capture="environment" hidden>
+<div class="toast" id="toast"></div>
+<script>
+{
+const NUBE='https://moonlit-stroopwafel-07c2e4.netlify.app';
+const AREAS=[['sc','Sopladora Convencional','#0b7a75'],['sp','Sopladora Pet','#6d3fc0'],['ip','Inyección Pet','#c2410c'],['ic','Inyección Convencional','#0b4fa8']];
+const ANAME=Object.fromEntries(AREAS.map(a=>[a[0],a[1]]));
+const DEF_CAT={"sc":[["E PEAD 1000CC 38GR BLA BLANQUEADOR",15,1],["E PEAD 1000CC 38GR FUC BLANQUEADOR",20,2],["E PEAD 1000CC 38GR LILA BLANQUEADOR",20,2],["E PEAD 1000CC 50GR BLA KOBA",20,2],["E PEAD 1000CC 50GR FUC BLANQUEADOR",20,2],["E PEAD 1000CC 50GR VER KOBA",20,2],["E PEAD 1000CC 56GR AZUL CLOROGEL",18,1],["E PEAD 1000CC 60GR BLA ALMIDON",20,1],["E PEAD 20000CC 960GR RC60 GENERICO",59,1],["E PEAD 20000CC 980GR NAT RC60 MAQUILA",60,1],["E PEAD 2000CC 82GR AZU SUAVIZANTE",18,1],["E PEAD 2000CC 82GR VER SUAVIZANTE",18,1],["E PEAD 236CC 26GR BLA RC28 GASFRIO",14.4,1],["E PEAD 3800CC 122GR BLA RC33 GENERICO",20,1],["E PEAD 3800CC 122GR NAT RC33",20,1],["E PEAD 4000CC 240GR BLA SE51",34.3,1],["E PEAD 400CC 26GR BLA T20 JABON LIQUIDO",18,2],["E PEAD 500CC 25GR BLA HIPOCLORITO",18,2],["E PEAD 500CC 38GR BLA RC28/410 PANAMA",18,1],["E PEAD 500CC 46GR BLA ATOMIZADOR GEN",18,1],["E PEAD 600CC 44GR BLA RC28/410",15,1],["E PEAPM 1000CC 67GR BLA R96MM",20,1],["E PEAPM 1000CC 70GR BLA SE51 ANILLADO",28,4],["E PEAPM 1000CC 80GR BLA SE51",28,3],["E PEAPM 175CC 17,5GR BLA SE51 GENERICO",22.5,2],["E PEAPM 175CC 17,5GR BLA SE51 TRACER",22.5,2],["E PEAPM 175CC 17,5GR NAT SE51 CON REGLA",16,1],["E PEAPM 20000CC 1010GR NAT RC60",59,1],["E PEAPM 20000CC 1010GR NAT RC60 MAQUILA",59,1],["E PEAPM 20000CC 1030GR NAT RC60",59,1],["E PEAPM 20000CC 960GR BLA RC60",59,1],["E PEAPM 20000CC 960GR CLOROAZRC60",60,1],["E PEAPM 20000CC 960GR NAT RC60",60,1],["E PEAPM 267CC 30GR BLA SE51",23.4,2],["E PEAPM 3,7OZ 13GR NAT RC60MM CHICLE",18,2],["E PEAPM 4000CC 220GR BLA SE51",32,1],["E PP 5000CC 154GR NAT CD RC100",25,1]],"sp":[["E PET 1000CC 20.7GR NAT RC28/1881",4.8,2],["E PET 1000CC 21GR NAT DIAM RC26,7",4.8,2],["E PET 1000CC 25GR NAT RC28 MEL",4.8,2],["E PET 1000CC 28GR AZUL RC28 SUAV",11,2],["E PET 1000CC 28GR NAT CLD RC28",11,2],["E PET 1000CC 28GR NAT CLD RC28 BICAR",11,2],["E PET 1000CC 28GR NAT CLD RC28 LAVANDA",11,2],["E PET 1000CC 28GR VER RC28 SUAV",11,2],["E PET 1000CC 30,5GR NAT RC28 MELERO",4.8,2],["E PET 1000CC 30GR AZUL RC28 SUAV",5,2],["E PET 1000CC 30GR VER RC28 SUAV",5,2],["E PET 1000CC 46,5GR AMB SE45",7.2,1],["E PET 1000CC 46,5GR AMB SE45 BARPEN",11.5,2],["E PET 1000CC 46,5GR AMB SE45 EXP",6.7,2],["E PET 1000CC 46,5GR BLA SE45",7,1],["E PET 1000CC 46,5GR BLA SE45 21008E33.",6.7,2],["E PET 1000CC 46,5GR BLA SE45 CORTEVA",6.7,1],["E PET 1000CC 46,5GR BLA SE45 DUPONT",12,2],["E PET 1000CC 46,5GR BLA SE45 EXP",6.7,2],["E PET 1000CC 46,5GR NAT SE45",6.7,1],["E PET 1000CC 63.5GR BLA SE45 OMA",14,2],["E PET 1000CC 63.5GR BLA SE45 OMA BIO",7.2,1],["E PET 100CC 10GR NAT RC18 AJI PICANTE",10,2],["E PET 100CC 13,5GR NAT RC20 MELODY",11,2],["E PET 110CC 8GR NAT RC26,7 GENERICO",4.65,2],["E PET 120CC 10GR NAT RC18 LOCION LM",11,2],["E PET 120CC 13,5GR NAT RC20",4.8,2],["E PET 120CC 26GR BLA SE45 OMA",12,2],["E PET 1500CC 42,5GR NAT RC28 MELERO",12,2],["E PET 150CC 12GR NAT RC26,7 GENERICO",11,2],["E PET 150CC 28GR NAT RC43 FOAMER",6.3,2],["E PET 150CC 8GR NAT RC26,7 GENERICO",10,2],["E PET 160CC 10GR NAT RC18 SALSA PERRY",10,2],["E PET 16OZ 37,6GR NAT RC53 RECT JAR",12,2],["E PET 170CC 18GR NAT RC28L PERRY",4.8,2],["E PET 1800CC 39GR NAT RC33",7,1],["E PET 1800CC 47GR NAT RC33",7,1],["E PET 180CC 17GR NAT RC24 MAQUILA",13,2],["E PET 180CC 20G BLA R24/410 ZEPILLAR",12,2],["E PET 2000CC 103,5GR NAT ORAL B",14,1],["E PET 2000CC 39GR NAT DIAM RC33",12,2],["E PET 2000CC 42,5GR NAT CLD RC28",12,2],["E PET 2000CC 42,5GR NAT CLD RC28 CITRO",12,2],["E PET 2000CC 42,5GR NAT CLD RC28 LAVA",12,2],["E PET 2000CC 47GR NAT DIAM RC33",12,2],["E PET 2000CC 47GR NAT GF RC33",12,1],["E PET 2000CC 47GR NAT RC33 CARIBE",12,2],["E PET 2000CC 47GR NAT RC33 GENERICO",11,1],["E PET 200CC 8GR NAT RC26,7 GENERICO",4.5,2],["E PET 220CC 24GR NAT GENERICO",13,2],["E PET 220CC 8GR NAT DIAM RC26,7",4.5,2],["E PET 240CC 17,6GR NAT RC24/415 LOCI",11,2],["E PET 240CC 18GR AMB RC28",11,2],["E PET 250CC 12GR NAT RC26,7 CARIBE",4.8,2],["E PET 250CC 12GR NAT RC26,7 GENE BEBIDA",4.8,2],["E PET 250CC 12GR NAT RC26,7 GENERICO",4.8,2],["E PET 250CC 24GR NAT ROSSMAN",12,1],["E PET 250CC 26,7GR BLA SE45 CORTEVA",5.95,2],["E PET 250CC 26,7GR BLA SE45 DUPONT",5.95,2],["E PET 250CC 30GR AMB SE45",4.2,2],["E PET 250CC 30GR AMB SE45 EXP",12,2],["E PET 250CC 30GR BLA SE45",4.5,2],["E PET 250CC 30GR BLA SE45 EXP",11,2],["E PET 250CC 30GR BLA SOCIO",12,2],["E PET 250CC 30GR NAT SE45",4.8,2],["E PET 250CC 32GR NAT ORAL B EXP",14,2],["E PET 250CC 8GR NAT DIAM RC26,7",4.8,2],["E PET 2700CC 47GR NAT DIAM RC33",7,1],["E PET 2700CC 60GR NAT DIAM RC33",7,1],["E PET 3000CC 47GR NAT DIAM RC33",7,1],["E PET 3000CC 50,7GR NAT RC28 TEAM MAQ",12,2],["E PET 3000CC 53GR NAT DIAM RC33",6.5,2],["E PET 3000CC 60GR NAT GF RC33",13,1],["E PET 300CC 30GR BLA SE45 OMA",12,2],["E PET 300CC 30GR BLA SE45 OMA BIO",4.8,2],["E PET 320CC 17GR NAT RC 28/1881 SUERO",11,2],["E PET 330CC 12GR NAT RC26,7 VECHY",4.5,2],["E PET 350CC 18GR NAT RL28L MELERO",4.5,2],["E PET 350CC 32GR AMB GINGIV",14,2],["E PET 355CC 18GR NAT RC28",12,2],["E PET 355CC 28GR NAT RC28",12,2],["E PET 370CC 18GR NAT RC28 SALSERO",11,2],["E PET 370CC 28GR NAT RC28 VINAGRETA",12,2],["E PET 3800CC 60GR NAT RC33 ASAAMA",13,1],["E PET 3800CC 60GR NAT RC33 ASABLA",13,1],["E PET 3800CC 60GR NAT RC33 GENERICO",13,1],["E PET 3800CC 60GR NAT RC33 SIN ASA",13,1],["E PET 3800CC 92GR NAT RC33 GENERICO",13,1],["E PET 4000CC 105GR BLA SE45 CORTEVA",14,1],["E PET 4000CC 105GR BLA SE45 CUADRADO",8,1],["E PET 4000CC 105GR BLA SE45 DUPONT",14,2],["E PET 400CC 12GR NAT RC26,7 GENERICO",4.8,2],["E PET 400CC 14GR NAT RC26,7 CARIBE",4.8,2],["E PET 400CC 16GR NAT RC28/1881 JUMANJI",12,2],["E PET 410CC 14GR NAT RC26,7",12,2],["E PET 443CC 25GR NAT RC28 ELEMENTZ",12,2],["E PET 443CC 25GR NAT RC28/410 ELEMENTZ",12,2],["E PET 450CC 12GR NAT DIAM RC26,7",4,3],["E PET 450CC 14GR NAT DIAM RC26,7",4.8,2],["E PET 4700CC 88GR NAT RC45 ASA AZUL",8,1],["E PET 4700CC 88GR NAT RC45 ASA BLA",8,1],["E PET 4700CC 88GR NAT RC45 GENERICO",14,1],["E PET 5.3OZ 20GR CLEAR R24/410 HF TRIANG",6.5,2],["E PET 5.3OZ 20GR CLEAR R24/410 HF-pallet",6.5,2],["E PET 50 OZ 53GR NAT RC33",13,2],["E PET 5000CC 88GR NAT RC45 AC SUPER FRY",15,1],["E PET 5000CC 88GR NAT RC45 ASA AZU D'ORO",7,1],["E PET 5000CC 88GR NAT RC45 ASA BLA D'ORO",7,1],["E PET 5000CC 88GR NAT RC45 TEAM",15,1],["E PET 5000CC 92GR NAT DIAM RC33",14,1],["E PET 500CC 12GR NAT RC26,7",4.8,2],["E PET 500CC 14GR NAT DIAM RC26,7",4.5,2],["E PET 500CC 14GR NAT RC26,7",4.8,2],["E PET 500CC 14GR NAT RC26,7 CARIBE",3.2,4],["E PET 500CC 16,5GR NAT RL28L VECHY",11,2],["E PET 500CC 16GR NAT RC28/1881 CALIFORNI",12,2],["E PET 500CC 25GR NAT RC28",12,2],["E PET 500CC 25GR NAT RC28 PISTOLA",12,2],["E PET 500CC 30GR BLA SE45",12,1],["E PET 500CC 31GR NAT FARINA",12,2],["E PET 500CC 31GR NAT RC28/410 JABON CREM",12,2],["E PET 500CC 34GR NAT RC28MM BUBU",12,2],["E PET 500ML 18GR NAT RL28L MELERO",11,2],["E PET 500ML 22GR NAT RL28L MELERO",12,2],["E PET 5060CC 88GR NAT RC45 ASA BLA",6.5,1],["E PET 50CC 10GR NAT RC20 MELODY",10,2],["E PET 520CC 30GR NAT RC28MM TERAPI",12,2],["E PET 600CC 16GR NAT AGUA PREMIUM",4.8,2],["E PET 600CC 16GR NAT RC 28/1881 AGUA ORO",4.8,2],["E PET 600CC 17GR NAT RC 28/1881 AGUA ORO",5.4,2],["E PET 600CC 19,5 GR NAT RC 28/1881 AGUA",4.8,2],["E PET 600CC 19GR NAT RC 28/1881 AGUA ORO",5.4,2],["E PET 60CC 10GR NAT RC18 GENERICO",10,2],["E PET 620CC 39GR NAT RC33 SUERO DE ORO",11,2],["E PET 620CC 47GR NAT RC33 SUERO DE ORO",11,2],["E PET 750CC 21GR NAT DIAM RC26,7",4.8,2],["E PET 750CC 37GR NAT RC33 HF GOYA",4,4],["E PET 750CC 38GR NAT RC33 HF GOYA",4,4],["E PET 800CC 21GR NAT DIAM RC26,7",4.8,2],["E PET 800CC 21GR NAT RC26,7",12,2],["E PET 800CC 31GR NAT RC28/410 HF",12,2],["E PET 900CC 21GR NAT DIAM RC26,7",4.8,2],["E PET 900CC 21GR NAT RC26,7 CARIBE",3.2,4],["E PET 960CC 28GR NAT CD RC28",12,2],["SERV - E PET 1000CC 20,7GR NAT RC28/1881",4.8,2],["SERV - E PET 5000CC 88GR NAT RC45 ASA AZ",7,1],["SERV-E PET 600CC 16GR NAT RC 28/1881 AGU",4.8,2]],"ip":[["ASA PEADI 33MM 4GR AMA -1",13,4],["ASA PEADI 45MM 7GR AZU -1",14.4,2],["CONO PP 13.5GR NEG",40,8],["E PEAD 3800CC 122GR BLA RC33 GENERICO",20,1],["E PET 1000CC 46,5GR AMB SE45",12,2],["PREF PET 103,5GR NAT RC45",50,8],["PREF PET 105GR BLA SE45",55,8],["PREF PET 10GR NAT RC18",21,12],["PREF PET 10GR NAT RC20",22,12],["PREF PET 12GR NAT RC26,7",16,16],["PREF PET 13,5GR NAT RC20",22,12],["PREF PET 13.5GR NAT RC20",22,12],["PREF PET 14GR NAT RC26,7 -1",19,16],["PREF PET 16,5GR NAT RC28L",22,16],["PREF PET 16GR NAT RC28/1881",20,16],["PREF PET 17GR NAT RC24",28.5,12],["PREF PET 18GR AMB RC28",22,16],["PREF PET 18GR NAT RC28",22,16],["PREF PET 18GR NAT RC28L",22,16],["PREF PET 19G NAT RC28/1881",28,16],["PREF PET 20,6GR NAT RC26,7",21,16],["PREF PET 20GR BLA RC24/410",27.5,8],["PREF PET 20GR NAT RC24/410 HF TRIANGULAR",27.5,12],["PREF PET 21GR NAT RC26,7",21,24],["PREF PET 22GR NAT RC24/410",32,8],["PREF PET 22GR NAT RC28",33,16],["PREF PET 22GR NAT RC28 HF",31,16],["PREF PET 22GR NAT RC28 HF-1",31,16],["PREF PET 23,5GR NAT RC26,7",24,24],["PREF PET 23GR NAT RC26,7",24,16],["PREF PET 24GR NAT RC24/410",30,12],["PREF PET 25GR NAT RC28",24,16],["PREF PET 26GR BLA SE45",24,8],["PREF PET 28GR AMB RC43 FOAMER",30,12],["PREF PET 28GR AZUL RC28 SUAV",27,16],["PREF PET 28GR BLA RC43 FOAMER",30,12],["PREF PET 28GR NAT RC28",27,16],["PREF PET 28GR NAT RC43 FOAMER",30,12],["PREF PET 28GR VER RC28 SUAV",27,16],["PREF PET 30,5GR NAT RC28",30,16],["PREF PET 30,5GR NAT RC28 + ADTVO",28,16],["PREF PET 30GR AMB SE45",24,8],["PREF PET 30GR AZUL RC28 SUAV",30,16],["PREF PET 30GR BLA RC45",24,8],["PREF PET 30GR BLA SE45",24,8],["PREF PET 30GR BLA SE45 EXP",24,8],["PREF PET 30GR NAT SE45",20,8],["PREF PET 30GR VER RC28 SUAV",30,16],["PREF PET 31GR NAT RC28/410",29.5,16],["PREF PET 32GR AMB RC28CR",26,16],["PREF PET 32GR NAT RC28CR",26,16],["PREF PET 34GR NAT RC28/410",30,16],["PREF PET 37,6GR NAT RC53MM",28,4],["PREF PET 38GR NAT RC33 HF",31,8],["PREF PET 39,5GR NAT RC45 PASTILLERO",32,8],["PREF PET 39GR NAT RC33",29,8],["PREF PET 42,5GR NAT RC28",38,16],["PREF PET 46,5GR AMB SE45",27,8],["PREF PET 46,5GR BLA SE45",28,8],["PREF PET 46,5GR BLA SE45 2,5% INVESA",28,8],["PREF PET 46,5GR BLA SE45 EXP",28,8],["PREF PET 46,5GR NAT SE45",28,8],["PREF PET 47GR NAT RC33",28,12],["PREF PET 53GR NAT RC33",38,12],["PREF PET 53GR NAT RC33 PCR 30%",40,12],["PREF PET 60GR NAT RC33",37.5,12],["PREF PET 62GR BLA SE45",48,8],["PREF PET 63,5GR BLA SE45",49,8],["PREF PET 63,5GR BLA SE45 EXP",49,8],["PREF PET 88GR NAT SE45",45,8],["PREF PET 8GR NAT RC26,7",22,16],["PREF PET 92GR NAT RC33",54,8],["TA PEAD 223GR MOR PINTURA MAQUILA",32,1],["TA PEAD 223GR NEG PINTURA MAQUILA",32,1],["TA PP 28MM 2,8GR BLA L/INC",14,8],["TA PP 28MM 2,8GR VER L/INC",12,8],["TA PP 80MM 12GR NAR RC CON LOGO CHOCO",18.6,8],["TSC PEADI 26,7MM 0,9GR AMA",7.5,8],["TSC PEADI 26,7MM 0,9GR BLA",7.5,8]],"ic":[["ADAP PP 9GR BLA RC45 ESTRIADO RETY",16,4],["ASA PEADI 33MM 4GR AMA -1",13,4],["ASA PEADI 33MM 4GR BLA -1",13,4],["ASA PEADI 45MM 7GR AZU -1",14.4,2],["ASA PEADI 45MM 7GR BLA -1",14.4,2],["CONO PP 13.5GR NEG",40,8],["PCTR PEAD 7 VER BOX BTC/TXP",18,2],["PCTR PEAD 7\" VER BOX BTC/TXP",120,1],["PCTR PEAD 7\" VER PIN BTC",120,1],["PCTR PEAD 9-5/8\" VER BOX BTC/TXP",134,1],["PCTR PEAD 9-5/8\" VER PIN BTC",134,1],["SERV - TA PP 45MM 9GR AZU L/INC VENAS FI",26,8],["ST PP 15GR NAT DOSIF INVESA",18,2],["T S/L PEAD 60MM 16GR AMA LI",26,4],["T S/L PEAD 60MM 16GR AZU LI",26,4],["T S/L PEAD 60MM 16GR BLA LI",26,4],["T S/L PEAD 60MM 16GR NAT LI",26,4],["T S/L PEAD 60MM 16GR ROJ LI",26,4],["T S/L PEAD 60MM 16GR VER LI",24,4],["T S/L PEADI 45MM 10,4GR ROJ INVESA",30,5],["T S/L PP 45MM 10,8GR BLA DE SEG",24,8],["T S/L PP 45MM 10,8GR ROJ DE SEG",22,8],["T S/L PP 51MM 10,8GR BLA",25,8],["T S/L PP 60MM 16GR AMA LI",26,4],["T S/L PP 60MM 16GR BLA LI",26,4],["T S/L PP 60MM 16GR NAT",26,4],["T S/L PP 60MM 16GR NAT LI",26,4],["T S/L PP 60MM 16GR NAT TEAM",26,4],["T S/L PP 60MM 16GR ROJ LI",26,4],["T S/L PP 60MM 16GR VER LI",26,4],["TA PEADI 18MM 1,2GR ROJ L/INC",12,8],["TA PEADI 33MM 2,6GR AMA L/INC SIN CORTAR",13,8],["TA PEADI 33MM 2,6GR AZU L/INC SIN CORTAR",12,8],["TA PEADI 33MM 2,6GR BLA L/INC SIN CORTAR",13,8],["TA PP 18MM 1,2GR BLA L/INC",12.8,8],["TA PP 28MM 2,8GR AMA L/INC",12,8],["TA PP 28MM 2,8GR BLA L/INC",14,8],["TA PP 28MM 2,8GR FUC L/INC",14,8],["TA PP 28MM 2,8GR ROJ L/INC",12,8],["TA PP 28MM 2,8GR VER L/INC",15.75,8],["TA PP 33MM 2,6GR AZU",12,8],["TA PP 33MM 2,6GR FUC",12,8],["TA PP 33MM 2,6GR NAT",12,8],["TA PP 33MM 8,7GR BLA OB INGLES",25,8],["TA PP 45MM 10GR BLA ARE DP45 PERLADO",24,8],["TA PP 45MM 10GR GRI ARE DP45 PERLADO",24,8],["TA PP 45MM 10GR NAT ARE DP45",24,8],["TA PP 45MM 9GR AZU L/INC VENAS FINAS",26,8],["TA PP 45MM 9GR BLA L/INC VENAS FINAS",26,8],["TA PP 53MM 10GR AVE BAYER",18,8],["TA PP 53MM 10GR AZU BAYER",18,8],["TA PP 53MM 10GR NAT BAYER",18,8],["TA PP 53MM 10GR NEG BAYER",18,8],["TA PP 53MM 10GR ROS BAYER",18,8],["TA PP 55MM 11GR AZU ARE PERLADO",18,8],["TA PP 55MM 11GR AZU LI",20,8],["TA PP 55MM 11GR AZU LI DEO PIES",19,8],["TA PP 55MM 11GR DOR ARE",19,8],["TA PP 55MM 11GR GRIS ARENADA SOLIDA",18,8],["TA PP 55MM 11GR GRIS PLATA ARENADA",19,8],["TA PP 55MM 11GR MOR ARE SILKAMEDIC",19,8],["TA PP 55MM 11GR NAR LI TRASL",19,8],["TA PP 55MM 11GR NAT ARE TRASL DOMED",19,8],["TA PP 55MM 11GR NEG LI PLENA JGB",18,8],["TA PP 55MM 11GR ROJ LI",20,8],["TP PEADI 12,5GR VER FILTRO BIOXTEND",28.8,4],["TP PEBD 18MM 0,5GR NAT DOSIFICADOR",13,8],["TP PP 60MM 6,2GR NAT FT CHICLE",25,4],["TSC PEADI 26,7MM 0,9GR AMA",7,8],["TSC PEADI 26,7MM 0,9GR AZU",6.2,8],["TSC PEADI 26,7MM 0,9GR BLA",6.2,8],["TSC PEADI 26,7MM 0,9GR NAT",6,8],["TSC PEADI 26,7MM 0,9GR ROJ",6,8]]};
+const DEF_MAQ=[{"id":"m1","n":"Sipa","area":"sc","cat":"sp"},{"id":"m2","n":"Sop1","area":"sc","cat":"sc"},{"id":"m3","n":"Sop3","area":"sc","cat":"sc"},{"id":"m4","n":"Sop6","area":"sc","cat":"sc"},{"id":"m5","n":"Sop2","area":"sc","cat":"sc"},{"id":"m6","n":"Sop14","area":"sc","cat":"sc"},{"id":"m7","n":"Sop5","area":"sc","cat":"sc"},{"id":"m8","n":"Sop10","area":"sc","cat":"sc"},{"id":"m9","n":"Sop13","area":"sc","cat":"sc"},{"id":"m10","n":"Demark3","area":"sp","cat":"sp","op":1},{"id":"m11","n":"Demark1","area":"sp","cat":"sp","op":1},{"id":"m12","n":"Demark2","area":"sp","cat":"sp","op":1},{"id":"m13","n":"Demark4","area":"sp","cat":"sp","op":1},{"id":"m14","n":"Sopet15","area":"sp","cat":"sp"},{"id":"m15","n":"Sopet10","area":"sp","cat":"sp"},{"id":"m16","n":"Sopet16","area":"sp","cat":"sp"},{"id":"m17","n":"Sopet12","area":"sp","cat":"sp"},{"id":"m18","n":"Sopet9","area":"sp","cat":"sp"},{"id":"m19","n":"Sopet13","area":"sp","cat":"sp"},{"id":"m20","n":"Sopet8","area":"sp","cat":"sp"},{"id":"m21","n":"Aoki","area":"sp","cat":"sp"},{"id":"m22","n":"iny15","area":"ip","cat":"ip"},{"id":"m23","n":"iny13","area":"ip","cat":"ip"},{"id":"m24","n":"iny10","area":"ip","cat":"ip"},{"id":"m25","n":"iny9","area":"ip","cat":"ip"},{"id":"m26","n":"iny16","area":"ip","cat":"ic"},{"id":"m27","n":"iny17","area":"ip","cat":"ip"},{"id":"m28","n":"Inyc14","area":"ic","cat":"ic"},{"id":"m29","n":"Inyc8","area":"ic","cat":"ic"},{"id":"m30","n":"Inyc13","area":"ic","cat":"ic"},{"id":"m31","n":"Inyc9","area":"ic","cat":"ic"},{"id":"m32","n":"Inyc17","area":"ic","cat":"ic"}];
+const DEF_OPER={sc:1,sp:2,ip:0.5,ic:0.5};
+const EST={ok:'Operativa',st:'Parada',mt:'Mantenimiento'};
+const MOT=['Por taller','Cambio de molde','Falta de material','Sin operario','Sin programa','Daño / falla','Otro'];
+const estTxt=r=>!r||!r.est?'Sin registrar':r.est==='st'&&r.mot?'Parada · '+r.mot.replace('Por ',''):EST[r.est];
+const KEY='spc_status_v2';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+const fmt=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+// ---------- estado ----------
+let S;
+function nuevoRec(){return{id:'r'+Date.now().toString(36)+uid().slice(0,4),inicio:Date.now(),turno:'',idx:0,reg:{}}}
+function cargar(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  d=d||{};
+  d.maq=Array.isArray(d.maq)&&d.maq.length?d.maq:DEF_MAQ.map(m=>({...m}));
+  d.cat=d.cat||JSON.parse(JSON.stringify(DEF_CAT));
+  for(const a of AREAS)if(!Array.isArray(d.cat[a[0]]))d.cat[a[0]]=JSON.parse(JSON.stringify(DEF_CAT[a[0]]));
+  d.oper={...DEF_OPER,...(d.oper||{})};
+  d.resp=d.resp||'';d.rec=d.rec||nuevoRec();if(!d.rec.id)d.rec.id='r'+(d.rec.inicio||Date.now()).toString(36)+uid().slice(0,4);d._sync=d._sync||{};d.arch=Array.isArray(d.arch)?d.arch:[];d.fotoPend=d.fotoPend||[];d.hint=d.hint!==false;
+  return d}
+let okStore=true;
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(S));okStore=true}catch(e){okStore=false;toast('⚠ No se pudo guardar en este celular')}programarSync()}
+S=cargar();
+
+// fotos en IndexedDB
+let DB=null;
+const dbP=new Promise(res=>{try{const r=indexedDB.open('spc_fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>{DB=r.result;res(DB)};r.onerror=()=>res(null)}catch(e){res(null)}});
+const fotoTx=(mode,fn)=>dbP.then(db=>db?new Promise(res=>{const t=db.transaction('f',mode),s=t.objectStore('f');const q=fn(s);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null)}):null);
+const fotoGet=id=>fotoTx('readonly',s=>s.get(id));
+const fotoPut=(id,v)=>fotoTx('readwrite',s=>s.put(v,id));
+const fotoDel=id=>fotoTx('readwrite',s=>s.delete(id));
+const fotoClear=()=>fotoTx('readwrite',s=>s.clear());
+async function fotoSrc(recId,mid){if(recId===S.rec.id){const l=await fotoGet(mid);if(l)return l}try{const r=await fetch(NUBE+`/api/foto/${recId}/${mid}`,{cache:'no-store'});if(r.ok)return await r.text()}catch(e){}return null}
+
+// ---------- nube ----------
+let PIN='';try{PIN=localStorage.getItem('spc_pin')||''}catch(e){}
+const cfgJSON=()=>JSON.stringify({maq:S.maq,cat:S.cat,oper:S.oper});
+const recBody=()=>{const L=orden();return{...S.rec,resp:S.resp,resumen:conteo(L),maqSnap:L.map(m=>({id:m.id,n:m.n,area:m.area}))}};
+async function api(path,opt={}){const h={'content-type':'application/json',...(opt.headers||{})};if(PIN)h['x-pin']=PIN;return fetch(NUBE+'/api'+path,{...opt,headers:h,cache:'no-store'})}
+function setSync(t,c){const el=$('sync');if(el){el.textContent=t;el.className=c||''}}
+let syncT=null,sincronizando=false;
+function programarSync(){clearTimeout(syncT);syncT=setTimeout(sync,1200)}
+async function sync(){if(sincronizando){programarSync();return}sincronizando=true;let falla=false;
+  try{
+    const rj=JSON.stringify(recBody());
+    const tiene=Object.values(S.rec.reg).some(r=>r&&(r.est||r.prod||r.obs||r.foto));
+    if(tiene&&rj!==S._sync.rec){setSync('↻ Guardando en la nube…','pend');const r=await api('/recorridos/'+S.rec.id,{method:'PUT',body:rj});if(r.ok)S._sync.rec=rj;else falla=true}
+    const cj=cfgJSON();
+    if(cj!==S._sync.cfg&&S._sync.cfgDirty){if(!PIN){falla=true}else{const r=await api('/config',{method:'PUT',body:cj});if(r.ok){S._sync.cfg=cj;S._sync.cfgDirty=false}else if(r.status===401){PIN='';try{localStorage.removeItem('spc_pin')}catch(e){}toast('Clave incorrecta: los cambios de máquinas no se subieron');falla=true}else falla=true}}
+    for(const mid of [...S.fotoPend]){const src=await fotoGet(mid);if(!src){S.fotoPend=S.fotoPend.filter(x=>x!==mid);continue}
+      const r=await api(`/foto/${S.rec.id}/${mid}`,{method:'PUT',body:src,headers:{'content-type':'text/plain'}});if(r.ok)S.fotoPend=S.fotoPend.filter(x=>x!==mid);else falla=true}
+  }catch(e){falla=true}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  sincronizando=false;
+  if(falla){setSync(navigator.onLine===false?'⏳ Sin señal: se sube cuando vuelva':'⏳ Pendiente por subir a la nube','pend');clearTimeout(syncT);syncT=setTimeout(sync,20000)}
+  else setSync('☁︎ Guardado en la nube','ok');
+}
+window.addEventListener('online',()=>sync());
+async function bajarConfig(){try{const r=await api('/config');if(!r.ok)return;const c=await r.json();
+  if(c&&Array.isArray(c.maq)){if(!S._sync.cfgDirty){S.maq=c.maq;S.cat=c.cat;S.oper={...DEF_OPER,...c.oper};S._sync.cfg=cfgJSON();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}}
+}catch(e){}}
+function cfgCambio(){S._sync.cfgDirty=true;guardar()}
+async function pedirPin(){if(PIN)return true;const p=(prompt('Clave para editar máquinas, productos y operarios')||'').trim();if(!p)return false;
+  try{const r=await fetch(NUBE+'/api/pin',{headers:{'x-pin':p},cache:'no-store'});if(r.status===401){toast('Clave incorrecta');return false}}catch(e){}
+  PIN=p;try{localStorage.setItem('spc_pin',p)}catch(e){}return true}
+
+// ---------- helpers ----------
+const opDef=m=>m.op!=null&&m.op!==''?m.op:S.oper[m.area];
+const orden=()=>AREAS.flatMap(a=>S.maq.filter(m=>m.area===a[0]));
+const reg=id=>S.rec.reg[id]||(S.rec.reg[id]={});
+const marca=r=>{r.t=Date.now()};
+const efic=r=>{const cs=num(r.cs),cr=num(r.cr),vs=num(r.vs),vr=num(r.vr);if(!cs||!cr||!vs||vr==null)return null;return cs/cr*(vr/vs)*100};
+const effCls=e=>e==null?'':e>=95?'g':e>=85?'y':'r';
+function conteoR(list,RR){const c={ok:0,st:0,mt:0,na:0,tal:0};for(const m of list){const r=RR[m.id]||{},e=r.est;c[e&&c[e]!=null?e:'na']++;if(e==='st'&&r.mot==='Por taller')c.tal++}return c}
+function conteo(list){const c={ok:0,st:0,mt:0,na:0,tal:0};for(const m of list){const r=S.rec.reg[m.id]||{},e=r.est;c[e&&c[e]!=null?e:'na']++;if(e==='st'&&r.mot==='Por taller')c.tal++}return c}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+let filtro=null;
+// ---------- seguimiento ----------
+const tap=r=>{const vs=num(r&&r.vs),vr=num(r&&r.vr);return vs!=null&&vr!=null&&vr<vs?Math.round(vs-vr):0};
+const cat3=r=>!r||!r.est?null:r.est==='st'&&r.mot==='Por taller'?'tl':r.est;
+const esPar=r=>['tl','st','mt'].includes(cat3(r));
+const CATN={tl:'Parada por taller',st:'Parada',mt:'Mantenimiento'};
+const compacto=rec=>{const reg={};for(const [k,r] of Object.entries(rec.reg||{}))if(r&&(r.est||r.vr!=null||r.obs))reg[k]={est:r.est,mot:r.mot,vs:r.vs,vr:r.vr,cs:r.cs,cr:r.cr,op:r.op,obs:r.obs,prod:r.prod,t:r.t,foto:r.foto};return{id:rec.id,inicio:rec.inicio,turno:rec.turno,resp:rec.resp||'',reg,maqSnap:orden().map(m=>({id:m.id,n:m.n,area:m.area}))}};
+function archivar(){const tiene=Object.values(S.rec.reg).some(r=>r&&r.est);if(!tiene)return;const c=compacto({...S.rec,resp:S.resp});
+  S.arch=S.arch.filter(x=>x.id!==c.id);S.arch.push(c);S.arch.sort((a,b)=>a.inicio-b.inicio);if(S.arch.length>120)S.arch=S.arch.slice(-120)}
+let NUBE_HIST=[];
+function historia(){const m=new Map();for(const r of NUBE_HIST)m.set(r.id,r);for(const r of S.arch)m.set(r.id,r);m.set(S.rec.id,compacto({...S.rec,resp:S.resp}));return[...m.values()].sort((a,b)=>a.inicio-b.inicio)}
+// racha que termina en el último recorrido donde la máquina fue registrada
+function racha(H,id,test){let desde=null,n=0,ult=null;for(let i=H.length-1;i>=0;i--){const r=H[i].reg[id];if(!r||(!r.est&&r.vr==null))continue;const v=test(r);if(v===false)break;if(ult===null)ult={rec:H[i],r,v};desde=H[i];n++}
+  return ult?{desde,n,ult}:null}
+function rachaCav(H,id){let last=null;for(let i=H.length-1;i>=0;i--){const r=H[i].reg[id];if(r&&(r.est||r.vr!=null)){last=r;break}}
+  if(!last||!(tap(last)>0))return null;const ref=(last.prod||'').trim().toUpperCase();
+  return racha(H,id,r=>tap(r)>0&&(r.prod||'').trim().toUpperCase()===ref?tap(r):false)}
+function seguimiento(){const H=historia(),out={par:[],cav:[]};
+  for(const m of orden()){
+    const p=racha(H,m.id,r=>esPar(r)?cat3(r):false);
+    if(p){const c=p.ult.v;const p2=racha(H,m.id,r=>cat3(r)===c?c:false);out.par.push({m,cat:c,desde:p2.desde.inicio,n:p2.n,ult:p2.ult.r,primero:p2.desde.reg[m.id]})}
+    const t=rachaCav(H,m.id);
+    if(t)out.cav.push({m,tap:t.ult.v,vs:t.ult.r.vs,vr:t.ult.r.vr,desde:t.desde.inicio,n:t.n,prod:t.ult.r.prod})}
+  const o={tl:0,st:1,mt:2};out.par.sort((a,b)=>o[a.cat]-o[b.cat]||a.desde-b.desde);out.cav.sort((a,b)=>a.desde-b.desde);return out}
+const dias=ts=>Math.max(0,Math.floor((Date.now()-ts)/864e5));
+const fCorta=ts=>new Date(ts).toLocaleDateString('es-CO',{day:'numeric',month:'short'});
+const hace=ts=>{const d=dias(ts);return d===0?'hoy':d===1?'desde ayer':`hace ${d} días`};
+function lineaSeg(id){const H=historia();const out=[];
+  const p=racha(H,id,r=>esPar(r)?cat3(r):false);if(p&&p.n>1){const c=p.ult.v;const p2=racha(H,id,r=>cat3(r)===c?c:false);if(p2.n>1)out.push(`${CATN[c]} desde el ${fCorta(p2.desde.inicio)} (${hace(p2.desde.inicio)}, ${p2.n} recorridos)`)}
+  const t=rachaCav(H,id);if(t)out.push(`${t.ult.v} cavidad${t.ult.v>1?'es':''} tapada${t.ult.v>1?'s':''}${t.ult.r.prod?' en '+t.ult.r.prod:''} desde el ${fCorta(t.desde.inicio)} (${hace(t.desde.inicio)})`);
+  return out}
+
+// ---------- render principal ----------
+function render(){
+  const L=orden();if(S.rec.idx>=L.length)S.rec.idx=Math.max(0,L.length-1);
+  const c=conteo(L),tot=L.length||1;
+  $('sub').textContent='Recorrido '+new Date(S.rec.inicio).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+  $('turno').value=S.rec.turno||'';$('resp').value=S.resp||'';
+  $('kpis').innerHTML=[['ok','Operativas'],['st','Paradas'],['mt','Mantenim.'],['na','Sin registrar']].map(([k,t])=>`<button class="kpi ${k}${filtro===k?' on':''}" data-f="${k}"><b>${c[k]}</b><span>${t}</span></button>`).join('');
+  $('prog').innerHTML=[['ok','#4ade80'],['st','#ff6b6b'],['mt','#7fb2ff']].map(([k,col])=>`<i style="width:${c[k]/tot*100}%;background:${col}"></i>`).join('');
+  const st=L.filter(m=>(S.rec.reg[m.id]||{}).est==='st'),mt=L.filter(m=>(S.rec.reg[m.id]||{}).est==='mt');
+  $('alerts').innerHTML=(st.length?`<div class="al"><em>⛔ Paradas:</em><div>${st.map(m=>{const mo=(S.rec.reg[m.id]||{}).mot;return`<button class="pill st" data-go="${m.id}">${esc(m.n)}${mo?` <small>· ${esc(mo.replace('Por ',''))}</small>`:''}</button>`}).join('')}</div></div>`:'')+
+    (st.some(m=>(S.rec.reg[m.id]||{}).mot==='Por taller')?`<div class="al" style="opacity:.85"><em>🛠 Por taller: ${st.filter(m=>(S.rec.reg[m.id]||{}).mot==='Por taller').length}</em></div>`:'')+
+    (mt.length?`<div class="al"><em>🔧 Mantenim.:</em><div>${mt.map(m=>`<button class="pill mt" data-go="${m.id}">${esc(m.n)}</button>`).join('')}</div></div>`:'');
+  $('hint').innerHTML=S.hint?`<div class="hint"><span>Toca el estado de cada máquina y avanza con <b>Siguiente</b>. Todo se guarda solo. Al final toca <b>PDF</b> para enviarlo por WhatsApp.</span><button data-hint>Ok</button></div>`:'';
+  // mapa
+  const cur=L[S.rec.idx];
+  $('map').innerHTML=AREAS.map(([a,n])=>{const ms=L.filter(m=>m.area===a);if(!ms.length)return'';const cc=conteo(ms);
+    const vis=filtro?ms.filter(m=>((S.rec.reg[m.id]||{}).est||'na')===filtro):ms;if(filtro&&!vis.length)return'';
+    return`<h3><span>${n}</span><span>${cc.ok+cc.st+cc.mt}/${ms.length}</span></h3><div class="grid">${vis.map(m=>{const e=(S.rec.reg[m.id]||{}).est||'';const rr=S.rec.reg[m.id]||{};return`<button class="mq ${e==='st'&&rr.mot==='Por taller'?'tl':e}${cur&&m.id===cur.id?' cur':''}" data-go="${m.id}">${esc(m.n)}</button>`}).join('')}</div>`}).join('')||'<p style="margin:4px;color:var(--mut)">No hay máquinas en ese estado.</p>';
+  renderCard();
+  $('bPrev').disabled=S.rec.idx<=0;
+  $('bNext').textContent=S.rec.idx>=L.length-1?'Terminar ✓':'Siguiente ▶';
+}
+function renderCard(){
+  const L=orden(),m=L[S.rec.idx],el=$('card');
+  if(!m){el.className='card';el.innerHTML='<p>No hay máquinas. Agrega una en ⚙︎.</p>';return}
+  const r=reg(m.id),inArea=L.filter(x=>x.area===m.area),pos=inArea.indexOf(m)+1,e=efic(r);
+  const op=r.op!=null&&r.op!==''?r.op:opDef(m);
+  el.className='card '+(r.est||'');
+  el.innerHTML=`<div class="chead"><h2>${esc(m.n)}</h2><span>${ANAME[m.area]}<br>Máquina ${pos} de ${inArea.length} · ${S.rec.idx+1}/${L.length}</span></div>
+  <div class="est">${[['ok','OPERATIVA',r.est==='ok'],['st','PARADA',r.est==='st'&&r.mot!=='Por taller'],['tl','PARADA POR TALLER',r.est==='st'&&r.mot==='Por taller'],['mt','MANTENIMIENTO',r.est==='mt']].map(([k,t,on])=>`<button class="b-${k}${on?' on':''}" data-est="${k}"><i></i>${t}</button>`).join('')}</div>
+  ${r.est==='st'&&r.mot!=='Por taller'?`<label>¿Por qué está parada?</label><div class="mots">${MOT.filter(k=>k!=='Por taller').map(k=>`<button class="mot${r.mot===k?' on':''}" data-mot="${k}">${k}</button>`).join('')}</div>`:''}
+  <div class="f"><label for="prod">Producto ${m.cat!==m.area?`<span style="font-weight:600">(catálogo ${ANAME[m.cat]})</span>`:''}</label>
+  <input id="prod" autocomplete="off" placeholder="Escribe para buscar…" value="${esc(r.prod||'')}"><div class="sug" id="sug" hidden></div></div>
+  <div class="two f"><div><label for="cs">Ciclo estándar (seg)</label><input id="cs" inputmode="decimal" value="${esc(fmt(num(r.cs)))}"></div><div><label for="vs">Cavidad estándar</label><input id="vs" inputmode="decimal" value="${esc(fmt(num(r.vs)))}"></div></div>
+  <div class="two f"><div><label for="cr">Ciclo real (seg)</label><input id="cr" inputmode="decimal" value="${esc(fmt(num(r.cr)))}"></div><div><label for="vr">Cavidad real</label><input id="vr" inputmode="decimal" value="${esc(fmt(num(r.vr)))}"></div></div>
+  <div id="tapB">${tapHTML(r)}</div>${(()=>{const L=lineaSeg(m.id);return L.length?`<div class="segc">📌 <b>Seguimiento</b><br>${L.map(esc).join('<br>')}</div>`:''})()}
+  <div class="eff ${effCls(e)}" id="eff"><span><b style="font-size:15px;font-family:'Red Hat Text'">Eficiencia</b><br><small>ciclo y cavidad vs estándar</small></span><b>${e==null?'—':Math.round(e)+'%'}</b></div>
+  <div class="f"><label for="op">Operarios</label><input id="op" inputmode="decimal" value="${esc(fmt(num(op)))}"></div>
+  <div class="f"><label for="obs">Motivo / observación</label><textarea id="obs" rows="2" placeholder="Ej: cambio de molde, falta material, novedad…">${esc(r.obs||'')}</textarea></div>
+  <div class="foto" id="foto"></div>`;
+  pintarFoto(m.id);
+}
+async function pintarFoto(id){const box=$('foto');if(!box)return;const r=S.rec.reg[id]||{};
+  const src=r.foto?await fotoSrc(S.rec.id,id):null;if(orden()[S.rec.idx]?.id!==id)return;
+  box.innerHTML=src?`<img src="${src}" alt="Foto"><div class="frow"><button class="fbtn" data-foto>📷 Cambiar</button><button class="fbtn" data-fdel style="color:var(--st)">Quitar</button></div>`:`<button class="fbtn" data-foto>📷 Tomar foto</button>`}
+function tapHTML(r){const n=tap(r);return n?`<div class="tapb">⚠ ${n} cavidad${n>1?'es':''} tapada${n>1?'s':''} <small>(${fmt(num(r.vr))} de ${fmt(num(r.vs))} trabajando)</small></div>`:''}
+function setEff(){const b=$('tapB'),mm=orden()[S.rec.idx];if(b&&mm)b.innerHTML=tapHTML(reg(mm.id));const m=orden()[S.rec.idx];if(!m)return;const e=efic(reg(m.id)),el=$('eff');if(!el)return;el.className='eff '+effCls(e);el.lastElementChild.textContent=e==null?'—':Math.round(e)+'%'}
+function ir(i){const L=orden();S.rec.idx=Math.max(0,Math.min(L.length-1,i));guardar();render();$('card').scrollIntoView({behavior:'smooth',block:'start'})}
+
+// ---------- eventos principales ----------
+document.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.est){const m=orden()[S.rec.idx],r=reg(m.id);marca(r);const k=t.dataset.est,onTl=r.est==='st'&&r.mot==='Por taller';
+    if(k==='tl'){if(onTl){delete r.est;delete r.mot}else{r.est='st';r.mot='Por taller'}}
+    else if(k==='st'){if(r.est==='st'&&!onTl){delete r.est;delete r.mot}else{r.est='st';delete r.mot}}
+    else{if(r.est===k)delete r.est;else r.est=k;delete r.mot}guardar();render();return}
+  if(t.dataset.mot){const m=orden()[S.rec.idx],r=reg(m.id);marca(r);r.mot=r.mot===t.dataset.mot?undefined:t.dataset.mot;guardar();render();return}
+  if(t.dataset.go){const i=orden().findIndex(m=>m.id===t.dataset.go);if(i>=0)ir(i);return}
+  if(t.dataset.f){filtro=filtro===t.dataset.f?null:t.dataset.f;render();return}
+  if(t.dataset.hint!=null){S.hint=false;guardar();render();return}
+  if(t.dataset.pick!=null){const m=orden()[S.rec.idx],p=(S.cat[m.cat]||[])[+t.dataset.pick];if(p){const r=reg(m.id);marca(r);r.prod=p[0];r.cs=p[1];r.vs=p[2];if(r.vr==null||r.vr==='')r.vr=p[2];guardar();renderCard()}return}
+  if(t.dataset.foto!=null){$('fileIn').click();return}
+  if(t.dataset.fdel!=null){const m=orden()[S.rec.idx];await fotoDel(m.id);reg(m.id).foto=false;S.fotoPend=S.fotoPend.filter(x=>x!==m.id);api(`/foto/${S.rec.id}/${m.id}`,{method:'DELETE'}).catch(()=>{});guardar();pintarFoto(m.id);return}
+  switch(t.id){
+    case'bPrev':return ir(S.rec.idx-1);
+    case'bNext':{const L=orden();if(S.rec.idx<L.length-1)return ir(S.rec.idx+1);const c=conteo(L);toast(c.na?`Faltan ${c.na} máquinas por registrar`:'¡Recorrido completo! Toca PDF');return}
+    case'bPdf':return pdf();
+    case'bNuevo':{if(!confirm('¿Empezar un recorrido nuevo? El actual queda guardado en el Historial.'))return;await sync();archivar();S.rec=nuevoRec();S.fotoPend=[];filtro=null;await fotoClear();guardar();render();toast('Recorrido nuevo');return}
+    case'bAjustes':return abrirEd();
+    case'bHist':return abrirHist();
+    case'bSeg':return abrirSeg();
+    case'bCerrar':$('sheet').classList.remove('on');render();return;
+  }
+});
+document.addEventListener('input',ev=>{const t=ev.target,m=orden()[S.rec.idx];
+  if(t.id==='resp'){S.resp=t.value;guardar();return}
+  if(!m)return;const r=reg(m.id);if(['cs','vs','cr','vr','op','obs','prod'].includes(t.id))marca(r);
+  if(['cs','vs','cr','vr','op'].includes(t.id)){r[t.id]=t.value;guardar();setEff();return}
+  if(t.id==='obs'){r.obs=t.value;guardar();return}
+  if(t.id==='prod'){r.prod=t.value;guardar();sugerir(t.value)}
+});
+document.addEventListener('change',ev=>{if(ev.target.id==='turno'){S.rec.turno=ev.target.value;guardar()}});
+document.addEventListener('focusin',ev=>{if(ev.target.id==='prod')sugerir(ev.target.value)});
+document.addEventListener('focusout',ev=>{if(ev.target.id==='prod')setTimeout(()=>{const s=$('sug');if(s)s.hidden=true},200)});
+function sugerir(q){const m=orden()[S.rec.idx],s=$('sug');if(!m||!s)return;const cat=S.cat[m.cat]||[];
+  const words=q.toUpperCase().split(/\s+/).filter(Boolean);
+  const hits=cat.map((p,i)=>[p,i]).filter(([p])=>words.every(w=>p[0].toUpperCase().includes(w))).slice(0,30);
+  if(!hits.length){s.hidden=true;return}
+  s.innerHTML=hits.map(([p,i])=>`<button data-pick="${i}">${esc(p[0])}<br><small>Ciclo ${fmt(p[1])} s · Cavidad ${fmt(p[2])}</small></button>`).join('');s.hidden=false}
+$('fileIn').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const m=orden()[S.rec.idx];
+  try{const url=await achicar(f,1100,.7);await fotoPut(m.id,url);reg(m.id).foto=true;if(!S.fotoPend.includes(m.id))S.fotoPend.push(m.id);guardar();pintarFoto(m.id);toast('Foto guardada')}catch(e){toast('No se pudo cargar la foto')}});
+function achicar(file,max,q){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,max/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};img.onerror=rej;img.src=u})}
+
+// ---------- editor de datos ----------
+let etab='maq',ecat='sc',ebusca='';
+async function abrirEd(){if(!(await pedirPin()))return;$('sheet').querySelector('.shead h3').textContent='Editar datos';$('sheet').classList.add('on');renderEd()}
+function renderEd(){
+  $('etabs').innerHTML=[['maq','Máquinas'],['prod','Productos'],['oper','Operarios']].map(([k,t])=>`<button class="${etab===k?'on':''}" data-et="${k}">${t}</button>`).join('');
+  const opts=sel=>AREAS.map(a=>`<option value="${a[0]}"${a[0]===sel?' selected':''}>${a[1]}</option>`).join('');
+  let h='';
+  if(etab==='maq'){
+    h+=`<div class="add" id="addM"><h4>+ Agregar máquina</h4><input id="nmN" placeholder="Nombre de la máquina (ej. Inyc18)">
+    <div class="two f"><div><label>Área</label><select id="nmA">${opts('ic')}</select></div><div><label>Catálogo de productos</label><select id="nmC">${opts('ic')}</select></div></div>
+    <button class="btn p" style="width:100%;margin-top:12px" data-addm>Agregar máquina</button></div>`;
+    for(const [a,n] of AREAS){const ms=S.maq.filter(m=>m.area===a);h+=`<div class="gh">${n} · ${ms.length}</div>`;
+      h+=ms.map(m=>`<div class="ed" id="ed-${m.id}"><div class="r1"><input data-mn="${m.id}" value="${esc(m.n)}" aria-label="Nombre"><button class="del" data-mdel="${m.id}" aria-label="Eliminar">✕</button></div>
+      <div class="two f"><div><label>Área</label><select data-ma="${m.id}">${opts(m.area)}</select></div><div><label>Catálogo</label><select data-mc="${m.id}">${opts(m.cat)}</select></div></div>
+      <div class="f" style="display:flex;align-items:center;gap:10px"><label style="flex:1;margin:0">Operarios por defecto <span style="font-weight:600">(vacío = el del área: ${fmt(S.oper[m.area])})</span></label><input data-mo="${m.id}" inputmode="decimal" style="width:80px;text-align:center" value="${esc(fmt(num(m.op)))}"></div></div>`).join('')}
+    h+=`<button class="lnk" data-rest="maq">Restaurar lista original de máquinas</button>`;
+  }else if(etab==='prod'){
+    const cat=S.cat[ecat]||[];
+    h+=`<div class="tabs" style="padding:0 0 10px">${AREAS.map(a=>`<button class="${ecat===a[0]?'on':''}" data-ec="${a[0]}">${a[1]}</button>`).join('')}</div>
+    <div class="add"><h4>+ Agregar producto a ${ANAME[ecat]}</h4><input id="npN" placeholder="Nombre del producto">
+    <div class="two f"><div><label>Ciclo estándar (seg)</label><input id="npC" inputmode="decimal"></div><div><label>Cavidad estándar</label><input id="npV" inputmode="decimal"></div></div>
+    <button class="btn p" style="width:100%;margin-top:12px" data-addp>Agregar producto</button></div>
+    <input id="pBus" placeholder="Buscar en ${cat.length} productos…" value="${esc(ebusca)}"><div id="plist" style="margin-top:10px"></div>
+    <button class="lnk" data-rest="prod">Restaurar catálogo original de ${ANAME[ecat]}</button>`;
+  }else{
+    h+=`<p style="margin:0 0 10px;color:var(--mut)">Operarios que se ponen por defecto en cada área.</p>`+AREAS.map(([a,n])=>`<div class="ed" style="display:flex;align-items:center;gap:10px"><b style="flex:1">${n}</b><input data-op="${a}" inputmode="decimal" style="width:90px;text-align:center" value="${esc(fmt(S.oper[a]))}"></div>`).join('')+`<button class="lnk" data-rest="oper">Restaurar valores originales</button>`;
+  }
+  $('ebody').innerHTML=h;
+  if(etab==='prod')listaProd();
+}
+function listaProd(){const cat=S.cat[ecat]||[],w=ebusca.toUpperCase().split(/\s+/).filter(Boolean);
+  const vis=cat.map((p,i)=>[p,i]).filter(([p])=>w.every(x=>p[0].toUpperCase().includes(x)));
+  $('plist').innerHTML=vis.slice(0,120).map(([p,i])=>`<div class="ed" id="pp-${i}"><div class="r1"><input data-pn="${i}" value="${esc(p[0])}" aria-label="Nombre"><button class="del" data-pdel="${i}" aria-label="Eliminar">✕</button></div>
+  <div class="two f"><div><label>Ciclo estándar</label><input data-pc="${i}" inputmode="decimal" value="${esc(fmt(p[1]))}"></div><div><label>Cavidad estándar</label><input data-pv="${i}" inputmode="decimal" value="${esc(fmt(p[2]))}"></div></div></div>`).join('')+(vis.length>120?`<p style="color:var(--mut)">Mostrando 120 de ${vis.length}. Escribe para buscar.</p>`:'')}
+$('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'){$('sheet').classList.remove('on');render();return}
+  const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.et){etab=d.et;renderEd();return}
+  if(d.ec){ecat=d.ec;ebusca='';renderEd();return}
+  if(d.addm!=null){const n=$('nmN').value.trim();if(!n){toast('Escribe el nombre de la máquina');$('nmN').focus();return}
+    if(S.maq.some(m=>m.n.toLowerCase()===n.toLowerCase())){toast('Ya existe una máquina con ese nombre');return}
+    const m={id:uid(),n,area:$('nmA').value,cat:$('nmC').value};S.maq.push(m);cfgCambio();renderEd();
+    const el=$('ed-'+m.id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash')}
+    toast(okStore?`✓ ${n} agregada en ${ANAME[m.area]}`:'⚠ No se pudo guardar');return}
+  if(d.mdel){const m=S.maq.find(x=>x.id===d.mdel);if(!confirm(`¿Eliminar la máquina ${m.n}?`))return;S.maq=S.maq.filter(x=>x.id!==d.mdel);delete S.rec.reg[d.mdel];fotoDel(d.mdel);cfgCambio();renderEd();toast('Máquina eliminada');return}
+  if(d.addp!=null){const n=$('npN').value.trim().toUpperCase(),c=num($('npC').value),v=num($('npV').value);if(!n||c==null||v==null){toast('Completa nombre, ciclo y cavidad');return}
+    S.cat[ecat].push([n,c,v]);S.cat[ecat].sort((a,b)=>a[0].localeCompare(b[0]));cfgCambio();ebusca=n;renderEd();toast('✓ Producto agregado');return}
+  if(d.pdel!=null){const p=S.cat[ecat][+d.pdel];if(!confirm(`¿Eliminar ${p[0]}?`))return;S.cat[ecat].splice(+d.pdel,1);cfgCambio();listaProd();return}
+  if(d.rest){const k=d.rest;if(!confirm('¿Volver a la lista original? Se pierden los cambios de esta sección.'))return;
+    if(k==='maq')S.maq=DEF_MAQ.map(m=>({...m}));if(k==='prod')S.cat[ecat]=JSON.parse(JSON.stringify(DEF_CAT[ecat]));if(k==='oper')S.oper={...DEF_OPER};cfgCambio();renderEd();toast('Restaurado');return}
+});
+$('sheet').addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
+  if(d.mn){const m=S.maq.find(x=>x.id===d.mn);if(m&&t.value.trim()){m.n=t.value.trim();cfgCambio()}return}
+  if(d.mo){const m=S.maq.find(x=>x.id===d.mo);const n=num(t.value);if(t.value.trim()==='')delete m.op;else if(n!=null)m.op=n;cfgCambio();return}
+  if(d.pn!=null){S.cat[ecat][+d.pn][0]=t.value;cfgCambio();return}
+  if(d.pc!=null){const n=num(t.value);if(n!=null){S.cat[ecat][+d.pc][1]=n;cfgCambio()}return}
+  if(d.pv!=null){const n=num(t.value);if(n!=null){S.cat[ecat][+d.pv][2]=n;cfgCambio()}return}
+  if(d.op){const n=num(t.value);if(n!=null){S.oper[d.op]=n;cfgCambio()}return}
+  if(t.id==='pBus'){ebusca=t.value;listaProd();return}
+});
+$('sheet').addEventListener('change',ev=>{const t=ev.target,d=t.dataset;
+  if(d.ma){const m=S.maq.find(x=>x.id===d.ma);m.area=t.value;cfgCambio();renderEd();const el=$('ed-'+m.id);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}toast(`${m.n} pasó a ${ANAME[m.area]}`);return}
+  if(d.mc){const m=S.maq.find(x=>x.id===d.mc);m.cat=t.value;cfgCambio();toast('Catálogo actualizado');return}
+  if(t.id==='nmA')$('nmC').value=t.value;
+});
+
+// ---------- indicadores ----------
+let PER=30;
+function indicadores(H,diasP){const lim=Date.now()-diasP*864e5,R=H.filter(x=>x.inicio>=lim),ms=orden(),byId=Object.fromEntries(ms.map(m=>[m.id,m]));
+  const area={};for(const [a] of AREAS)area[a]={ok:0,tot:0};const veces={},mot={},cav={};let obs=0;
+  for(const x of R)for(const [id,r] of Object.entries(x.reg)){const m=byId[id];if(!m||!r.est)continue;obs++;area[m.area].tot++;if(r.est==='ok')area[m.area].ok++;
+    if(esPar(r)){veces[id]=(veces[id]||0)+1;const k=r.est==='mt'?'Mantenimiento':r.mot||'Parada sin motivo';mot[k]=(mot[k]||0)+1}
+    if(tap(r)>0)cav[id]=(cav[id]||0)+1}
+  return{R,area,veces,mot,cav,obs,byId}}
+const barra=(txt,v,max,col,extra)=>`<div style="margin:7px 0"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700"><span>${txt}</span><span>${extra||v}</span></div><div style="height:12px;background:var(--nab);border-radius:9px;overflow:hidden"><div style="height:100%;width:${max?v/max*100:0}%;background:${col}"></div></div></div>`;
+function indicadoresHTML(H){const I=indicadores(H,PER);let h=`<div class="gh" style="display:flex;justify-content:space-between;align-items:center">Indicadores <span>${[7,30,90].map(d=>`<button class="pill" style="background:${PER===d?'var(--navy)':'#fff'};color:${PER===d?'#fff':'var(--ink)'};margin-left:4px" data-per="${d}">${d} d</button>`).join('')}</span></div>`;
+  if(!I.R.length)return h+'<p>No hay recorridos en ese periodo.</p>';
+  h+=`<div class="hi"><b>Disponibilidad por área</b><br><small style="color:var(--mut)">% de veces que se encontró operativa · ${I.R.length} recorridos</small>`+AREAS.map(([a,n,col])=>{const x=I.area[a];const p=x.tot?Math.round(x.ok/x.tot*100):0;return barra(n,p,100,p>=85?'var(--ok)':p>=70?'#e0a100':'var(--st)',x.tot?p+'%':'—')}).join('')+'</div>';
+  const mo=Object.entries(I.mot).sort((a,b)=>b[1]-a[1]),tm=mo.reduce((a,b)=>a+b[1],0);
+  h+=`<div class="hi"><b>Motivos de parada</b><br><small style="color:var(--mut)">veces encontradas · ${tm} en total</small>`+(mo.length?mo.map(([k,v])=>barra(k,v,mo[0][1],k==='Por taller'?'#9a1418':k==='Mantenimiento'?'var(--mt)':'var(--st)',`${v} (${Math.round(v/tm*100)}%)`)).join(''):'<p>Sin paradas.</p>')+'</div>';
+  const ve=Object.entries(I.veces).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  h+=`<div class="hi"><b>Máquinas más veces paradas</b>`+(ve.length?ve.map(([id,v])=>barra(`${esc(I.byId[id].n)} <small style="color:var(--mut);display:inline">${ANAME[I.byId[id].area]}</small>`,v,ve[0][1],'var(--st)',`${v} de ${I.R.filter(x=>x.reg[id]&&x.reg[id].est).length}`)).join(''):'<p>Ninguna.</p>')+'</div>';
+  const ca=Object.entries(I.cav).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  h+=`<div class="hi"><b>Máquinas con cavidades tapadas</b><br><small style="color:var(--mut)">veces encontradas con cavidades tapadas</small>`+(ca.length?ca.map(([id,v])=>barra(esc(I.byId[id].n),v,ca[0][1],'#ea580c')).join(''):'<p>Ninguna.</p>')+'</div>';
+  return h}
+function csv(){const H=historia(),ms=orden(),byId=Object.fromEntries(ms.map(m=>[m.id,m]));const q=v=>{v=v==null?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['Fecha','Hora recorrido','Turno','Responsable','Máquina','Área','Estado','Motivo','Hora registro','Producto','Ciclo std','Ciclo real','Cav std','Cav real','Cav tapadas','Eficiencia %','Operarios','Observación']];
+  for(const x of H){const f=new Date(x.inicio);const snap=Object.fromEntries((x.maqSnap||ms).map(m=>[m.id,m]));
+    for(const [id,r] of Object.entries(x.reg)){if(!r||!r.est)continue;const m=byId[id]||snap[id]||{n:id,area:''};const e=efic(r);
+      rows.push([f.toLocaleDateString('es-CO'),f.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}),x.turno||'',x.resp||'',m.n,ANAME[m.area]||'',EST[r.est]||'',r.est==='st'?(r.mot||''):'',r.t?new Date(r.t).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}):'',r.prod||'',fmt(num(r.cs)),fmt(num(r.cr)),fmt(num(r.vs)),fmt(num(r.vr)),tap(r)||'',e==null?'':Math.round(e),fmt(num(r.op)??opDef(m)),r.obs||''])}}
+  return '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')}
+async function bajarCSV(){const nombre=`Status_Planta_historico_${new Date().toISOString().slice(0,10)}.csv`;const blob=new Blob([csv()],{type:'text/csv;charset=utf-8'});const file=new File([blob],nombre,{type:'text/csv'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Histórico Status Planta'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();a.remove();toast('Excel descargado')}
+
+// ---------- vista seguimiento ----------
+async function bajarCompacto(){try{const r=await api('/compacto');if(r.ok){const a=await r.json();if(Array.isArray(a))NUBE_HIST=a}}catch(e){}}
+async function abrirSeg(){$('sheet').classList.add('on');$('sheet').querySelector('.shead h3').textContent='Seguimiento e indicadores';$('etabs').innerHTML='';$('ebody').innerHTML='<p>Cargando…</p>';
+  await bajarCompacto();const sg=seguimiento(),H=historia();
+  const card=(cls,tit,dd,sub)=>`<div class="sg ${cls}"><span class="d">${dd}</span><b>${tit}</b><small>${sub}</small></div>`;
+  const dtxt=ts=>{const d=dias(ts);return d===0?'Hoy':d+(d===1?' día':' días')};
+  let h=`<p style="margin:0 0 10px;color:var(--mut)">Basado en ${H.length} recorrido${H.length===1?'':'s'}${NUBE_HIST.length?' de la nube':' guardados en este celular'}. Los días cuentan desde el primer recorrido en que se vio la novedad sin interrupción.</p>`;
+  h+=`<div class="gh">Máquinas paradas · ${sg.par.length}</div>`+(sg.par.length?sg.par.map(x=>card(x.cat,`${esc(x.m.n)} · ${CATN[x.cat]}${x.cat==='st'&&x.ult.mot?' ('+esc(x.ult.mot)+')':''}`,dtxt(x.desde),`${ANAME[x.m.area]} · desde el ${fCorta(x.desde)} · ${x.n} recorrido${x.n>1?'s':''}${x.ult.obs?' · '+esc(x.ult.obs):''}`)).join(''):'<p>Ninguna en el último recorrido.</p>');
+  h+=`<div class="gh">Cavidades tapadas · ${sg.cav.length}</div>`+(sg.cav.length?sg.cav.map(x=>card('cv',`${esc(x.m.n)} · ${x.tap} tapada${x.tap>1?'s':''} (${fmt(num(x.vr))}/${fmt(num(x.vs))})${x.prod?`<br><span style="font-size:14px">${esc(x.prod)}</span>`:''}`,dtxt(x.desde),`${ANAME[x.m.area]} · desde el ${fCorta(x.desde)} · ${x.n} recorrido${x.n>1?'s':''} con esta referencia`)).join(''):'<p>Ninguna con cavidades tapadas.</p>');
+  h+=`<div class="two" style="margin-top:10px"><button class="btn n" data-segpdf>📄 PDF seguimiento</button><button class="btn" data-csv>📊 Excel</button></div>`;
+  h+=indicadoresHTML(H);
+  $('ebody').innerHTML=h}
+
+// ---------- historial ----------
+let HIST=[];
+async function abrirHist(){bajarCompacto();$('sheet').classList.add('on');$('sheet').querySelector('.shead h3').textContent='Historial de recorridos';$('etabs').innerHTML='';$('ebody').innerHTML='<p>Cargando…</p>';
+  let nube=null;try{const r=await api('/recorridos');nube=r.ok?await r.json():null}catch(e){nube=null}
+  const loc=[...S.arch,compacto({...S.rec,resp:S.resp})].filter(x=>Object.values(x.reg).some(r=>r&&r.est)).map(x=>{const c={ok:0,st:0,mt:0,na:0,tal:0};const ms=x.maqSnap||orden();for(const m of ms){const r=x.reg[m.id]||{};c[r.est&&c[r.est]!=null?r.est:'na']++;if(r.est==='st'&&r.mot==='Por taller')c.tal++}return{id:x.id,inicio:x.inicio,turno:x.turno,resp:x.resp,...c,local:true}});
+  const mp=new Map();for(const h of loc)mp.set(h.id,h);for(const h of (nube||[]))mp.set(h.id,{...h,local:false});
+  HIST=[...mp.values()].sort((a,b)=>b.inicio-a.inicio);
+  const aviso=nube?'':'<p style="margin:0 0 10px;color:var(--mut)">Sin conexión a la nube: se muestran los recorridos guardados en este celular.</p>';
+  if(!HIST.length){$('ebody').innerHTML=aviso+'<p>Todavía no hay recorridos guardados.</p>';return}
+  $('ebody').innerHTML=aviso+HIST.map((h,i)=>{const f=new Date(h.inicio);return`<div class="hi"><b>${f.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})} · ${f.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}</b>${h.id===S.rec.id?' <small style="color:var(--ok);font-weight:800">· actual</small>':''}<br><small style="color:var(--mut)">${esc(h.turno?'Turno '+h.turno:'Sin turno')} · ${esc(h.resp||'Sin responsable')}</small>
+  <div class="c"><span style="background:var(--okb);color:#0a6b3c">${h.ok} operativas</span><span style="background:var(--stb);color:#a3161a">${h.st} paradas${h.tal?` (${h.tal} taller)`:''}</span><span style="background:var(--mtb);color:#1450a8">${h.mt} mant.</span><span style="background:var(--nab)">${h.na} sin reg.</span></div>
+  <div class="acts"><button data-hpdf="${i}">📄 PDF</button>${h.id===S.rec.id?'':`<button data-habrir="${i}">Abrir</button>`}</div></div>`}).join('');}
+async function cargarRec(id){const l=S.arch.find(x=>x.id===id);try{const r=await api('/recorridos/'+id);if(r.ok)return r.json()}catch(e){}if(l)return JSON.parse(JSON.stringify(l));throw 0}
+$('ebody').addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.segpdf!=null){await pdf(null,null,true);return}
+  if(t.dataset.csv!=null){await bajarCSV();return}
+  if(t.dataset.per){PER=+t.dataset.per;abrirSeg();return}
+  if(t.dataset.hpdf!=null){const h=HIST[+t.dataset.hpdf];try{toast('Descargando recorrido…');const rec=h.id===S.rec.id?S.rec:await cargarRec(h.id);
+    const maqs=rec.maqSnap&&rec.maqSnap.length?rec.maqSnap:orden();await pdf(rec,maqs)}catch(e){toast('No se pudo abrir ese recorrido')}return}
+  if(t.dataset.habrir!=null){const h=HIST[+t.dataset.habrir];if(!confirm('¿Abrir ese recorrido para seguir editándolo? El actual queda guardado.'))return;
+    try{await sync();archivar();const rec=await cargarRec(h.id);delete rec.resumen;delete rec.maqSnap;if(rec.resp)S.resp=rec.resp;delete rec.resp;S.rec=rec;S.fotoPend=[];S._sync.rec='';await fotoClear();guardar();$('sheet').classList.remove('on');render();toast('Recorrido abierto')}catch(e){toast('No se pudo abrir')}}
+});
+
+// ---------- PDF ----------
+const RGB={ok:[15,157,88],st:[224,38,43],mt:[30,111,224],na:[138,150,168]};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+async function pdf(REC,MAQS,SOLO_SEG){REC=REC||S.rec;
+  if(!window.jspdf){toast('Cargando… revisa tu conexión e intenta de nuevo');return}
+  toast('Generando PDF…');
+  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'letter'});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),L=MAQS||orden();const RR=REC.reg||{};const S_={rec:REC};
+  const fecha=new Date(REC.inicio),fTxt=fecha.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),hTxt=fecha.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+  const metaTxt=`${fTxt} · ${hTxt}${REC.turno?' · Turno '+REC.turno:''}${(REC===S.rec?S.resp:REC.resp)?' · Responsable: '+(REC===S.rec?S.resp:REC.resp):''}`;
+  const head=(titulo,col)=>{doc.setFillColor(...col);doc.rect(0,0,W,24,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text(titulo,12,12);
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Status de planta · Soluciones Plásticas Cartagena',12,19);doc.text(metaTxt,W-12,19,{align:'right'})};
+  const boxes=(c,y,extra)=>{const items=[['Operativas',c.ok,'ok'],[c.tal?`Paradas (${c.tal} por taller)`:'Paradas',c.st,'st'],['Mantenimiento',c.mt,'mt'],['Sin registrar',c.na,'na']];if(extra)items.push(extra);
+    const bw=(W-24-(items.length-1)*5)/items.length;items.forEach(([t,v,k],i)=>{const x=12+i*(bw+5);const col=k.startsWith('#')?hex(k):RGB[k];
+      doc.setFillColor(...col);doc.roundedRect(x,y,bw,22,3,3,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text(String(v),x+6,y+14);doc.setFontSize(10);doc.text(t,x+6,y+19.5)})};
+  const taller=ms=>ms.filter(m=>{const r=RR[m.id]||{};return r.est==='st'&&r.mot==='Por taller'}).length;
+  const effProm=ms=>{const v=ms.map(m=>RR[m.id]).filter(r=>r&&r.est==='ok').map(efic).filter(e=>e!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length)+'%':'—'};
+  // pagina resumen
+  head('Resumen de planta',[11,31,75]);const c=conteoR(L,RR);boxes(c,30,['Eficiencia prom.',effProm(L),'#0b1f4b']);
+  doc.autoTable({startY:58,margin:{left:12,right:12},head:[['Área','Máquinas','Operativas','Paradas','Parada por taller','Mantenimiento','Sin registrar','Eficiencia prom.']],
+    body:AREAS.map(([a,n])=>{const ms=L.filter(m=>m.area===a),cc=conteoR(ms,RR);return[n,ms.length,cc.ok,cc.st,taller(ms),cc.mt,cc.na,effProm(ms)]}).concat([['TOTAL',L.length,c.ok,c.st,taller(L),c.mt,c.na,effProm(L)]]),
+    theme:'grid',styles:{fontSize:12,cellPadding:3,halign:'center',lineColor:[210,216,228]},headStyles:{fillColor:[19,48,110],fontSize:11},columnStyles:{0:{halign:'left',fontStyle:'bold'}},
+    didParseCell:d=>{if(d.section==='body'&&d.row.index===AREAS.length){d.cell.styles.fontStyle='bold';d.cell.styles.fillColor=[238,242,248]}
+      if(d.section==='body'&&d.row.index<AREAS.length&&d.cell.raw>0){if(d.column.index===3||d.column.index===4)d.cell.styles.textColor=RGB.st;if(d.column.index===5)d.cell.styles.textColor=RGB.mt;if(d.column.index>=3&&d.column.index<=5)d.cell.styles.fontStyle='bold'}}});
+  const nov=L.filter(m=>['st','mt'].includes((RR[m.id]||{}).est));
+  let y=doc.lastAutoTable.finalY+10;doc.setTextColor(13,22,38);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(nov.length?'Máquinas paradas y en mantenimiento':'Sin máquinas paradas ni en mantenimiento',12,y);
+  if(nov.length)doc.autoTable({startY:y+3,margin:{left:12,right:12},head:[['Máquina','Área','Estado','Motivo / observación']],body:nov.map(m=>{const r=RR[m.id];return[m.n,ANAME[m.area],estTxt(r),r.obs||'—']}),
+    theme:'grid',styles:{fontSize:11,cellPadding:3,lineColor:[210,216,228]},headStyles:{fillColor:[19,48,110]},columnStyles:{0:{fontStyle:'bold',cellWidth:32},1:{cellWidth:52},2:{cellWidth:44,halign:'center',fontStyle:'bold',textColor:255}},
+    didParseCell:d=>{if(d.section==='body'&&d.column.index===2){d.cell.styles.fillColor=RGB[RR[nov[d.row.index].id].est]}}});
+  // seguimiento
+  const pagSeg=()=>{const sg=seguimiento();doc.addPage();head('Seguimiento de novedades',[11,31,75]);
+    doc.setTextColor(13,22,38);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('Máquinas paradas (desde cuándo)',12,34);
+    doc.autoTable({startY:37,margin:{left:12,right:12},head:[['Máquina','Área','Estado','Desde','Días','Recorridos','Observación']],
+      body:sg.par.length?sg.par.map(x=>[x.m.n,ANAME[x.m.area],CATN[x.cat]+(x.cat==='st'&&x.ult.mot?' · '+x.ult.mot:''),fCorta(x.desde),dias(x.desde),x.n,x.ult.obs||'']):[['—','','Ninguna','','','','']],
+      theme:'grid',styles:{fontSize:10.5,cellPadding:2.6,lineColor:[210,216,228]},headStyles:{fillColor:[19,48,110]},columnStyles:{0:{fontStyle:'bold',cellWidth:24},2:{cellWidth:48,fontStyle:'bold'},3:{halign:'center',cellWidth:20},4:{halign:'center',cellWidth:14,fontStyle:'bold'},5:{halign:'center',cellWidth:22}},
+      didParseCell:d=>{if(d.section==='body'&&d.column.index===2&&sg.par[d.row.index]){const c=sg.par[d.row.index].cat;d.cell.styles.textColor=c==='mt'?RGB.mt:c==='tl'?[154,20,24]:RGB.st}}});
+    const y2=doc.lastAutoTable.finalY+10;doc.setTextColor(13,22,38);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('Cavidades tapadas por referencia (desde cuándo)',12,y2);
+    doc.autoTable({startY:y2+3,margin:{left:12,right:12},head:[['Máquina','Área','Referencia','Cav. std','Cav. real','Tapadas','Desde','Días','Recorridos']],
+      body:sg.cav.length?sg.cav.map(x=>[x.m.n,ANAME[x.m.area],x.prod||'—',fmt(num(x.vs)),fmt(num(x.vr)),x.tap,fCorta(x.desde),dias(x.desde),x.n]):[['—','','Ninguna','','','','','','']],
+      theme:'grid',styles:{fontSize:10.5,cellPadding:2.6,halign:'center',lineColor:[210,216,228]},headStyles:{fillColor:[194,65,12]},columnStyles:{0:{fontStyle:'bold',halign:'left',cellWidth:24},1:{halign:'left'},2:{halign:'left',cellWidth:70},5:{fontStyle:'bold',textColor:[194,65,12]}}})};
+  const pagInd=()=>{const I=indicadores(historia(),30);if(!I.R.length)return;doc.addPage();head('Indicadores · últimos 30 días',[11,31,75]);
+    doc.setTextColor(13,22,38);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text(`${I.R.length} recorridos · disponibilidad = % de veces que la máquina se encontró operativa`,12,32);
+    doc.autoTable({startY:36,margin:{left:12,right:W/2+4},head:[['Área','Registros','Operativa','Disponibilidad']],body:AREAS.map(([a,n])=>{const x=I.area[a];return[n,x.tot,x.ok,x.tot?Math.round(x.ok/x.tot*100)+'%':'—']}),theme:'grid',styles:{fontSize:10.5,halign:'center'},headStyles:{fillColor:[19,48,110]},columnStyles:{0:{halign:'left',fontStyle:'bold'},3:{fontStyle:'bold'}}});
+    const mo=Object.entries(I.mot).sort((a,b)=>b[1]-a[1]),tm=mo.reduce((a,b)=>a+b[1],0)||1;let ac=0;
+    doc.autoTable({startY:36,margin:{left:W/2+4,right:12},head:[['Motivo de parada','Veces','%','% acum.']],body:mo.length?mo.map(([k,v])=>{ac+=v;return[k,v,Math.round(v/tm*100)+'%',Math.round(ac/tm*100)+'%']}):[['Sin paradas','','','']],theme:'grid',styles:{fontSize:10.5,halign:'center'},headStyles:{fillColor:[224,38,43]},columnStyles:{0:{halign:'left',fontStyle:'bold'}}});
+    const ve=Object.entries(I.veces).sort((a,b)=>b[1]-a[1]).slice(0,12),ca=Object.entries(I.cav).sort((a,b)=>b[1]-a[1]).slice(0,12);const y=Math.max(doc.lastAutoTable.finalY,90)+8;
+    doc.autoTable({startY:y,margin:{left:12,right:W/2+4},head:[['Máquina más veces parada','Área','Veces']],body:ve.length?ve.map(([id,v])=>[I.byId[id].n,ANAME[I.byId[id].area],v]):[['Ninguna','','']],theme:'grid',styles:{fontSize:10.5},headStyles:{fillColor:[19,48,110]},columnStyles:{2:{halign:'center',fontStyle:'bold'}}});
+    doc.autoTable({startY:y,margin:{left:W/2+4,right:12},head:[['Máquina con cavidades tapadas','Área','Veces']],body:ca.length?ca.map(([id,v])=>[I.byId[id].n,ANAME[I.byId[id].area],v]):[['Ninguna','','']],theme:'grid',styles:{fontSize:10.5},headStyles:{fillColor:[194,65,12]},columnStyles:{2:{halign:'center',fontStyle:'bold'}}})};
+  if(SOLO_SEG){doc.deletePage(1);pagSeg();pagInd()}else pagSeg();
+  // una hoja por area
+  if(!SOLO_SEG)  for(const [a,n,col] of AREAS){const ms=L.filter(m=>m.area===a);if(!ms.length)continue;doc.addPage();head(n,hex(col));boxes(conteoR(ms,RR),30,['Eficiencia prom.',effProm(ms),col]);
+    doc.autoTable({startY:58,margin:{left:12,right:12,top:30},head:[['Máquina','Estado','Producto','Ciclo std','Ciclo real','Cav. std','Cav. real','Efic.','Oper.','Observación']],
+      body:ms.map(m=>{const r=RR[m.id]||{},e=efic(r),op=r.op!=null&&r.op!==''?r.op:opDef(m);return[m.n,estTxt(r),r.prod||'—',fmt(num(r.cs))||'—',fmt(num(r.cr))||'—',fmt(num(r.vs))||'—',fmt(num(r.vr))||'—',e==null?'—':Math.round(e)+'%',fmt(num(op))||'—',r.obs||'']}),
+      theme:'grid',styles:{fontSize:10.5,cellPadding:2.6,valign:'middle',lineColor:[210,216,228],textColor:[13,22,38]},headStyles:{fillColor:hex(col),fontSize:10,halign:'center'},
+      columnStyles:{0:{fontStyle:'bold',cellWidth:22},1:{cellWidth:32,halign:'center',fontStyle:'bold'},2:{cellWidth:55},3:{halign:'center',cellWidth:17},4:{halign:'center',cellWidth:17},5:{halign:'center',cellWidth:15},6:{halign:'center',cellWidth:15},7:{halign:'center',cellWidth:15,fontStyle:'bold'},8:{halign:'center',cellWidth:16}},
+      didParseCell:d=>{if(d.section!=='body')return;const r=RR[ms[d.row.index].id]||{};
+        if(d.column.index===1){d.cell.styles.fillColor=RGB[r.est||'na'];d.cell.styles.textColor=255}
+        if(d.column.index===7){const e=efic(r);if(e!=null)d.cell.styles.textColor=e>=95?[10,107,60]:e>=85?[138,90,0]:[163,22,26]}}});
+  }
+  // anexo fotos
+  const conFoto=SOLO_SEG?[]:L.filter(m=>(RR[m.id]||{}).foto);
+  if(conFoto.length){let i=0;for(const m of conFoto){const src=await fotoSrc(REC.id,m.id);if(!src)continue;if(i%6===0){doc.addPage();head('Fotos del recorrido',[11,31,75])}
+    const k=i%6,cw=(W-24-2*6)/3,ch=(H-34-12-2*8)/2,x=12+(k%3)*(cw+6),yy=32+Math.floor(k/3)*(ch+8);
+    try{const pr=doc.getImageProperties(src);const s=Math.min(cw/pr.width,(ch-8)/pr.height);const iw=pr.width*s,ih=pr.height*s;doc.addImage(src,'JPEG',x+(cw-iw)/2,yy,iw,ih)}catch(e){}
+    const r=RR[m.id];doc.setTextColor(13,22,38);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(`${m.n} · ${ANAME[m.area]} · ${estTxt(r)}`,x,yy+ch-1);i++}}
+  const np=doc.getNumberOfPages();for(let p=1;p<=np;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(93,107,130);doc.text(`Página ${p} de ${np}`,W-12,H-7,{align:'right'});doc.text('Generado '+new Date().toLocaleString('es-CO'),12,H-7)}
+  const nombre=SOLO_SEG?`Seguimiento_Planta_${new Date().toISOString().slice(0,10)}.pdf`:`Status_Planta_${fecha.toISOString().slice(0,10)}${REC.turno?'_'+REC.turno:''}.pdf`;
+  const blob=doc.output('blob'),file=new File([blob],nombre,{type:'application/pdf'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Status Planta'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();a.remove();toast('PDF descargado');
+}
+window.__pdfTest=pdf;window.__S=()=>S;
+render();setSync('☁︎ Conectando…','pend');bajarConfig().then(sync);
+}
+</script>
+</body></html>
