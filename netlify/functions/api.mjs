@@ -29,6 +29,22 @@ export default async (req) => {
           return json({ ok: true });
         }
       }
+      if (sub === "eventos" && b && req.method === "DELETE") {
+        if (!pinOk) return json({ error: "pin" }, 401);
+        const ts = Number(url.searchParams.get("ts"));
+        if (!okId(b) || !Number.isFinite(ts)) return json({ error: "datos" }, 400);
+        const key = "iny/dia/" + new Date(ts - 5 * 3600e3).toISOString().slice(0, 10);
+        for (let i = 0; i < 6; i++) {
+          const cur = await store.getWithMetadata(key, { type: "json" });
+          if (!cur || !Array.isArray(cur.data)) return json({ ok: true });
+          const arr = cur.data.filter(x => x.id !== b);
+          if (arr.length === cur.data.length) return json({ ok: true });
+          const res = await store.setJSON(key, arr, { onlyIfMatch: cur.etag });
+          if (!res || res.modified !== false) return json({ ok: true });
+          await new Promise(r => setTimeout(r, 150 + Math.random() * 300));
+        }
+        return json({ error: "ocupado" }, 503);
+      }
       if (sub === "eventos" && req.method === "POST") {
         const e = await req.json();
         if (!e || !okId(e.id) || !okId(e.maq) || !Number.isFinite(e.ts)) return json({ error: "datos" }, 400);
