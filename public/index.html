@@ -474,7 +474,7 @@ async function abrirHist(){bajarCompacto();$('sheet').classList.add('on');$('she
   if(!HIST.length){$('ebody').innerHTML=aviso+'<p>Todavía no hay recorridos guardados.</p>';return}
   $('ebody').innerHTML=aviso+HIST.map((h,i)=>{const f=new Date(h.inicio);return`<div class="hi"><b>${f.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})} · ${f.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}</b>${h.id===S.rec.id?' <small style="color:var(--ok);font-weight:800">· actual</small>':''}<br><small style="color:var(--mut)">${esc(h.turno?'Turno '+h.turno:'Sin turno')} · ${esc(h.resp||'Sin responsable')}</small>
   <div class="c"><span style="background:var(--okb);color:#0a6b3c">${h.ok} operativas</span><span style="background:var(--stb);color:#a3161a">${h.st} paradas${h.tal?` (${h.tal} taller)`:''}</span><span style="background:var(--mtb);color:#1450a8">${h.mt} mant.</span><span style="background:var(--nab)">${h.na} sin reg.</span></div>
-  <div class="acts"><button data-hpdf="${i}">📄 PDF</button>${h.id===S.rec.id?'':`<button data-habrir="${i}">Abrir</button><button data-hdel="${i}" style="color:var(--st)">🗑 Borrar</button>`}</div></div>`}).join('');}
+  <div class="acts"><button data-hpdf="${i}">📄 PDF</button>${h.id===S.rec.id?'':`<button data-habrir="${i}">Abrir</button>`}<button data-hdel="${i}" style="color:var(--st)">🗑 Borrar</button></div></div>`}).join('');}
 async function cargarRec(id){const l=S.arch.find(x=>x.id===id);try{const r=await api('/recorridos/'+id);if(r.ok)return r.json()}catch(e){}if(l)return JSON.parse(JSON.stringify(l));throw 0}
 $('ebody').addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;
   if(t.dataset.segpdf!=null){await pdf(null,null,true);return}
@@ -483,9 +483,9 @@ $('ebody').addEventListener('click',async ev=>{const t=ev.target.closest('button
   if(t.dataset.hpdf!=null){const h=HIST[+t.dataset.hpdf];try{toast('Descargando recorrido…');const rec=h.id===S.rec.id?S.rec:await cargarRec(h.id);
     const maqs=rec.maqSnap&&rec.maqSnap.length?rec.maqSnap:orden();await pdf(rec,maqs)}catch(e){toast('No se pudo abrir ese recorrido')}return}
   if(t.dataset.hdel!=null){const h=HIST[+t.dataset.hdel];if(!(await pedirPin()))return;const f=new Date(h.inicio);
-    if(!confirm(`¿Borrar el recorrido del ${f.toLocaleDateString('es-CO',{day:'numeric',month:'short'})} ${f.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}${h.resp?' ('+h.resp+')':''}? No se puede deshacer.`))return;
+    if(!confirm(`¿Borrar el recorrido del ${f.toLocaleDateString('es-CO',{day:'numeric',month:'short'})} ${f.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}${h.resp?' ('+h.resp+')':''}?${h.id===S.rec.id?' Es el recorrido actual: se empieza uno nuevo en blanco.':''} No se puede deshacer.`))return;
     try{const r=await api('/recorridos/'+h.id,{method:'DELETE'});if(r.status===401){PIN='';try{localStorage.removeItem('spc_pin')}catch(e){}toast('Clave incorrecta');return}if(!r.ok&&!h.local){toast('No se pudo borrar. Intenta de nuevo');return}}catch(e){if(!h.local){toast('Sin conexión: no se pudo borrar');return}}
-    S.arch=S.arch.filter(x=>x.id!==h.id);NUBE_HIST=NUBE_HIST.filter(x=>x.id!==h.id);guardar();toast('🗑 Recorrido borrado');abrirHist();return}
+    S.arch=S.arch.filter(x=>x.id!==h.id);NUBE_HIST=NUBE_HIST.filter(x=>x.id!==h.id);if(h.id===S.rec.id){S.rec=nuevoRec();S.fotoPend=[];S._sync.rec='';filtro=null;await fotoClear();render()}guardar();toast('🗑 Recorrido borrado');abrirHist();return}
   if(t.dataset.habrir!=null){const h=HIST[+t.dataset.habrir];if(!confirm('¿Abrir ese recorrido para seguir editándolo? El actual queda guardado.'))return;
     try{await sync();archivar();const rec=await cargarRec(h.id);delete rec.resumen;delete rec.maqSnap;if(rec.resp)S.resp=rec.resp;delete rec.resp;S.rec=rec;S.fotoPend=[];S._sync.rec='';await fotoClear();guardar();$('sheet').classList.remove('on');render();toast('Recorrido abierto')}catch(e){toast('No se pudo abrir')}}
 });
