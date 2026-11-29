@@ -154,7 +154,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 // ---------- estado ----------
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=S||{};S.maq=S.maq||DEF_MAQ.map(m=>({...m}));S.cat=S.cat||JSON.parse(JSON.stringify(DEF_CAT));S.ev=S.ev||[];S.pend=S.pend||[];S.resp=S.resp||'';S.cfgDirty=!!S.cfgDirty;S.regArea=S.regArea||'ip';S.desde=S.desde||null;S.mot=Array.isArray(S.mot)&&S.mot.length?S.mot:[...DEF_MOT];S.motp=Array.isArray(S.motp)&&S.motp.length?S.motp:[...DEF_MOTP];
+S=S||{};S.maq=S.maq||DEF_MAQ.map(m=>({...m}));S.cat=S.cat||JSON.parse(JSON.stringify(DEF_CAT));S.ev=S.ev||[];S.pend=S.pend||[];S.resp=S.resp||'';S.cfgDirty=!!S.cfgDirty;S.regArea=S.regArea||'ip';S.desde=S.desde||null;S.mot=Array.isArray(S.mot)&&S.mot.length?S.mot:[...DEF_MOT];S.motp=Array.isArray(S.motp)&&S.motp.length?S.motp:[...DEF_MOTP];S.ops=Array.isArray(S.ops)?S.ops:[];
 let PIN='';try{PIN=localStorage.getItem('spc_pin')||''}catch(e){}
 function guardar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('⚠ No se pudo guardar en este celular')}}
 let tab='tab',PER=7,AREA='all',MES=null;
@@ -168,10 +168,10 @@ async function sync(){if(syncing)return;syncing=true;let fail=false;
   try{
     while(S.pend.length){const ev=S.ev.find(e=>e.id===S.pend[0]);if(!ev){S.pend.shift();continue}
       const r=await api('/eventos',{method:'POST',body:JSON.stringify(ev)});if(!r.ok){fail=true;break}S.pend.shift();guardar()}
-    if(S.cfgDirty&&PIN){const r=await api('/config',{method:'PUT',body:JSON.stringify({maq:S.maq,cat:S.cat,mot:S.mot,motp:S.motp})});if(r.ok)S.cfgDirty=false;else fail=true}
+    if(S.cfgDirty&&PIN){const r=await api('/config',{method:'PUT',body:JSON.stringify({maq:S.maq,cat:S.cat,mot:S.mot,motp:S.motp,ops:S.ops})});if(r.ok)S.cfgDirty=false;else fail=true}
     const desde=new Date(Date.now()-100*864e5).toISOString().slice(0,10);
     const r=await api('/eventos?desde='+desde);if(r.ok){mezclar(await r.json());if(!S.desde||S.desde>desde)S.desde=desde}else fail=true;
-    if(!S.cfgDirty){const c=await api('/config');if(c.ok){const j=await c.json();if(j&&Array.isArray(j.maq)){S.maq=j.maq;S.cat=j.cat;if(Array.isArray(j.mot)&&j.mot.length)S.mot=j.mot;if(Array.isArray(j.motp)&&j.motp.length)S.motp=j.motp}}}
+    if(!S.cfgDirty){const c=await api('/config');if(c.ok){const j=await c.json();if(j&&Array.isArray(j.maq)){S.maq=j.maq;S.cat=j.cat;if(Array.isArray(j.mot)&&j.mot.length)S.mot=j.mot;if(Array.isArray(j.motp)&&j.motp.length)S.motp=j.motp;if(Array.isArray(j.ops))S.ops=j.ops}}}
   }catch(e){fail=true}
   guardar();syncing=false;
   setSync(fail?(S.pend.length?`⏳ ${S.pend.length} reporte${S.pend.length>1?'s':''} por subir`:'⏳ Sin conexión · guardado en el celular'):'✓ Guardado en la nube',fail?'pend':'ok');
@@ -296,7 +296,8 @@ function rTablero(){const b=Date.now(),a=b-PER*864e5,M=maqs(),mo={},R=resumen(M,
 
 // ---------- reportar (operadores) ----------
 function rRegistrar(){const k=S.regArea,M=delArea(k),hechas=M.filter(m=>enTurno(m.id)).length,col=hechas===M.length?'var(--ok)':'var(--bl)';
-  let h=`<div class="f"><label for="resp">Nombre de quien diligencia el reporte</label><input id="resp" value="${esc(S.resp)}" placeholder="Nombre y apellido" autocomplete="name" style="${S.resp.trim()?'':'border-color:var(--cav);background:var(--cavb)'}"></div>
+  const alerta=S.resp.trim()?'':'border-color:var(--cav);background:var(--cavb)';
+  let h=`<div class="f"><label for="${S.ops.length?'respSel':'resp'}">Nombre de quien diligencia el reporte</label>${S.ops.length?`<select id="respSel" style="${alerta}"><option value="">Escoge tu nombre…</option>${[...S.ops].sort((a,b)=>a.localeCompare(b)).map(n=>`<option${n===S.resp?' selected':''}>${esc(n)}</option>`).join('')}</select>`:`<input id="resp" value="${esc(S.resp)}" placeholder="Nombre y apellido" autocomplete="name" style="${alerta}">`}</div>
   <label class="f" style="margin-bottom:0">Tu área</label>
   <div class="areaPick" style="margin-top:6px">${AREAS.map(([a,n])=>{const ms=delArea(a),hh=ms.filter(m=>enTurno(m.id)).length;return`<button data-ra="${a}" class="${a===k?'on':''}">${n.replace('Inyección ','')}<small>${hh}/${ms.length} reportadas</small></button>`}).join('')}</div>
   <div class="card mt"><div class="ach"><h3>Turno ${turnoDe(Date.now())}</h3><b style="font:900 26px 'Red Hat Display';color:${col}">${hechas}/${M.length}</b></div>
@@ -308,7 +309,7 @@ function rRegistrar(){const k=S.regArea,M=delArea(k),hechas=M.filter(m=>enTurno(
     return`<button class="mq ${cls}" data-m="${m.id}"><b>${esc(m.n)}</b><small>${esc(u?.prod||'—')}</small>${vs&&!u.par?`<div class="dots">${Array.from({length:Math.min(vs,48)},(_,i)=>`<i class="${i>=va?'x':''}"></i>`).join('')}</div>`:''}<div class="st">${st}</div><span class="pend ${ok?'si':'no'}">${ok?'✓ Reportada':'Falta reportar'}</span></button>`}).join('')+'</div>';
   $('main').innerHTML=h}
 let F=null;
-function abrirReg(id){if(!S.resp.trim()){toast('Primero escribe tu nombre');$('resp')?.focus();return}
+function abrirReg(id){if(S.ops.length&&!S.ops.includes(S.resp))S.resp='';if(!S.resp.trim()){toast(S.ops.length?'Primero escoge tu nombre':'Primero escribe tu nombre');($('respSel')||$('resp'))?.focus();return}
   const u=ult(id),ux=u&&u.par?evX(id).slice(-1)[0]:u;
   F={maq:id,prod:ux?.prod||'',cs:ux?.cs??'',vs:ux?.vs??'',cr:ux?.cr??ux?.cs??'',va:u?(u.par?(ux.vs??''):(u.va??u.vs??'')):'',par:!!u?.par,mot:u&&(u.par||tap(u))?u.mot||'':'',obs:''};
   $('shT').textContent=S.maq.find(x=>x.id===id).n;$('sheet').classList.add('on');pintarReg()}
@@ -464,15 +465,16 @@ async function compartir(blob,nombre,tipo){const file=new File([blob],nombre,{ty
 // ---------- ajustes ----------
 let ecat='ip';
 function rAjustes(){const opts=s=>AREAS.map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${n}</option>`).join('');
-  let h=`<div class="alert bl">Aquí se agregan o corrigen máquinas, motivos y referencias. Los cambios quedan para todos los celulares.</div><div class="gh">Máquinas</div>`+S.maq.map(m=>`<div class="ed"><div style="display:flex;gap:8px"><input data-mn="${m.id}" value="${esc(m.n)}" aria-label="Nombre"><button class="del" data-mdel="${m.id}" aria-label="Eliminar">✕</button></div><div class="two f"><div><label>Área</label><select data-ma="${m.id}">${opts(m.area)}</select></div><div><label>Catálogo</label><select data-mc="${m.id}">${opts(m.cat)}</select></div></div></div>`).join('')+
+  let h=`<div class="alert bl">Aquí se agregan o corrigen máquinas, personas, motivos y referencias. Los cambios quedan para todos los celulares.</div><div class="gh">Máquinas</div>`+S.maq.map(m=>`<div class="ed"><div style="display:flex;gap:8px"><input data-mn="${m.id}" value="${esc(m.n)}" aria-label="Nombre"><button class="del" data-mdel="${m.id}" aria-label="Eliminar">✕</button></div><div class="two f"><div><label>Área</label><select data-ma="${m.id}">${opts(m.area)}</select></div><div><label>Catálogo</label><select data-mc="${m.id}">${opts(m.cat)}</select></div></div></div>`).join('')+
   `<div class="ed"><label>Nueva máquina</label><div style="display:flex;gap:8px"><input id="nmN" placeholder="Ej. Inyc18"><select id="nmA" style="width:160px">${opts('ic')}</select></div><button class="btn p" id="addM" style="min-height:48px">Agregar máquina</button></div>
+  <div class="gh">Personas que reportan</div><p class="muted" style="margin:6px 2px 8px">Si agregas nombres aquí, los operadores escogen su nombre de la lista en vez de escribirlo.</p>${motEd('ops')}
   <div class="gh">Motivos (defectos) de cavidades tapadas</div>${motEd('mot')}
   <div class="gh">Motivos de parada</div>${motEd('motp')}
   <div class="gh">Referencias</div><div class="seg">${AREAS.map(([k,n])=>`<button data-ec="${k}" class="${ecat===k?'on':''}">${n}</button>`).join('')}</div>
   <div class="ed f"><label>Nueva referencia en ${ANAME[ecat]}</label><input id="npN" placeholder="Nombre (ej. TA PP 28MM 2,8GR BLA)"><div class="two f"><input id="npC" inputmode="decimal" placeholder="Ciclo std (s)"><input id="npV" inputmode="numeric" placeholder="Cavidades"></div><button class="btn p" id="addP" style="min-height:48px">Agregar referencia</button></div>
   <div class="f"><input id="pBus" placeholder="Buscar en ${S.cat[ecat].length} referencias…"></div><div id="plist"></div>`;
   $('main').innerHTML=h;listaP('')}
-function motEd(k){return S[k].map((t,i)=>`<div class="ed" style="display:flex;gap:8px"><input data-mk="${k}" data-mi="${i}" value="${esc(t)}" aria-label="Motivo"><button class="del" data-mkd="${k}" data-mi="${i}" aria-label="Eliminar">✕</button></div>`).join('')+`<div class="ed" style="display:flex;gap:8px"><input id="nm_${k}" placeholder="${k==='mot'?'Nuevo defecto (ej. Cavidad quemada)':'Nuevo motivo de parada'}"><button class="btn p" data-mka="${k}" style="width:auto;margin:0;padding:0 16px;min-height:50px">Agregar</button></div>`}
+function motEd(k){return S[k].map((t,i)=>`<div class="ed" style="display:flex;gap:8px"><input data-mk="${k}" data-mi="${i}" value="${esc(t)}" aria-label="Motivo"><button class="del" data-mkd="${k}" data-mi="${i}" aria-label="Eliminar">✕</button></div>`).join('')+`<div class="ed" style="display:flex;gap:8px"><input id="nm_${k}" placeholder="${k==='mot'?'Nuevo defecto (ej. Cavidad quemada)':k==='ops'?'Nombre y apellido':'Nuevo motivo de parada'}"><button class="btn p" data-mka="${k}" style="width:auto;margin:0;padding:0 16px;min-height:50px">Agregar</button></div>`}
 function listaP(q){const w=q.toUpperCase().split(/\s+/).filter(Boolean);const L=S.cat[ecat].map((p,i)=>[p,i]).filter(([p])=>w.every(x=>p[0].toUpperCase().includes(x))).slice(0,60);
   $('plist').innerHTML=L.map(([p,i])=>`<div class="ed"><div style="display:flex;gap:8px"><input data-pn="${i}" value="${esc(p[0])}"><button class="del" data-pdel="${i}">✕</button></div><div class="two f"><div><label>Ciclo std</label><input data-pc="${i}" inputmode="decimal" value="${esc(p[1])}"></div><div><label>Cavidades</label><input data-pv="${i}" inputmode="numeric" value="${esc(p[2])}"></div></div></div>`).join('')}
 async function pedirPin(){if(PIN)return true;const p=(prompt('Clave para editar máquinas y referencias')||'').trim();if(!p)return false;try{const r=await fetch(NUBE+'/api/pin',{headers:{'x-pin':p},cache:'no-store'});if(r.status===401){toast('Clave incorrecta');return false}}catch(e){}PIN=p;try{localStorage.setItem('spc_pin',p)}catch(e){}return true}
@@ -496,8 +498,8 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button')
   if(d.pick!=null){const m=S.maq.find(x=>x.id===F.maq),p=S.cat[m.cat][+d.pick];F.prod=p[0];F.cs=p[1];F.vs=p[2];F.va=p[2];F.cr=p[1];pintarReg();return}
   if(d.ec){ecat=d.ec;render();return}
   if(d.mdel){const m=S.maq.find(x=>x.id===d.mdel);if(!confirm(`¿Eliminar ${m.n}? Sus reportes se conservan en el historial.`))return;S.maq=S.maq.filter(x=>x.id!==d.mdel);cfgCambio();render();return}
-  if(d.mka){const k=d.mka,v=$('nm_'+k).value.trim();if(!v){toast('Escribe el motivo');return}if(S[k].some(x=>x.toLowerCase()===v.toLowerCase())){toast('Ese motivo ya existe');return}S[k].push(v);cfgCambio();render();toast('✓ Motivo agregado');return}
-  if(d.mkd){const k=d.mkd,i=+d.mi;if(S[k].length<=1){toast('Debe quedar al menos un motivo');return}if(!confirm(`¿Eliminar "${S[k][i]}"? Los reportes que ya lo usaron lo conservan.`))return;S[k].splice(i,1);cfgCambio();render();return}
+  if(d.mka){const k=d.mka,v=$('nm_'+k).value.trim();if(!v){toast(k==='ops'?'Escribe el nombre':'Escribe el motivo');return}if(S[k].some(x=>x.toLowerCase()===v.toLowerCase())){toast('Ya existe');return}S[k].push(v);cfgCambio();render();toast(k==='ops'?'✓ Persona agregada':'✓ Motivo agregado');return}
+  if(d.mkd){const k=d.mkd,i=+d.mi;if(k!=='ops'&&S[k].length<=1){toast('Debe quedar al menos un motivo');return}if(!confirm(`¿Eliminar "${S[k][i]}"? Los reportes que ya existen no se pierden.`))return;S[k].splice(i,1);cfgCambio();render();return}
   if(d.pdel!=null){const p=S.cat[ecat][+d.pdel];if(!confirm(`¿Eliminar ${p[0]}?`))return;S.cat[ecat].splice(+d.pdel,1);cfgCambio();listaP($('pBus').value);return}
   switch(t.id){
     case'shX':$('sheet').classList.remove('on');return;
@@ -519,7 +521,7 @@ document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
   if(d.pn!=null){S.cat[ecat][+d.pn][0]=t.value;cfgCambio();return}
   if(d.pc!=null){const n=num(t.value);if(n!=null){S.cat[ecat][+d.pc][1]=n;cfgCambio()}return}
   if(d.pv!=null){const n=num(t.value);if(n!=null){S.cat[ecat][+d.pv][2]=n;cfgCambio()}return}});
-document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset;if(t.id==='mes'){MES=t.value;render();return}if(d.ma){S.maq.find(x=>x.id===d.ma).area=t.value;cfgCambio();render()}if(d.mc){S.maq.find(x=>x.id===d.mc).cat=t.value;cfgCambio()}});
+document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset;if(t.id==='respSel'){S.resp=t.value;guardar();render();return}if(t.id==='mes'){MES=t.value;render();return}if(d.ma){S.maq.find(x=>x.id===d.ma).area=t.value;cfgCambio();render()}if(d.mc){S.maq.find(x=>x.id===d.mc).cat=t.value;cfgCambio()}});
 document.addEventListener('focusout',ev=>{if(ev.target.id==='prod')setTimeout(()=>{const s=$('sug');if(s)s.hidden=true},200)});
 function sugerir(q){const m=S.maq.find(x=>x.id===F.maq),s=$('sug');if(!s)return;const w=q.toUpperCase().split(/\s+/).filter(Boolean);if(!w.length){s.hidden=true;return}
   const L=S.cat[m.cat].map((p,i)=>[p,i]).filter(([p])=>w.every(x=>p[0].toUpperCase().includes(x))).slice(0,25);
