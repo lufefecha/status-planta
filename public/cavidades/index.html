@@ -95,7 +95,7 @@ nav.tabs button.on{color:var(--bl)}
 .mrow{display:flex;align-items:center;gap:8px;margin-top:7px}.mrow .mn{flex:1;min-height:50px;border:1.5px solid #cbd5e1;background:#fff;border-radius:12px;text-align:left;padding:8px 12px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.mrow .mn.on{border-color:var(--cav);background:var(--cavb);color:#9a3412}.mrow .mn b{min-width:30px;height:30px;border-radius:99px;background:var(--cav);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}.mrow .mm{width:50px;height:50px;flex:none;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font:900 24px 'Red Hat Display'}
 .estado{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .estado button{min-height:58px;border-radius:14px;border:2px solid #cbd5e1;background:#fff;font:900 18px "Red Hat Display"}
-.estado button.cc.on{background:#7c3aed;border-color:#7c3aed;color:#fff}.estado button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.estado button.pa.on{background:var(--par);border-color:var(--par);color:#fff}
+.estado button.cc.on{background:#c026d3;border-color:#c026d3;color:#fff}.estado button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.estado button.pa.on{background:var(--par);border-color:var(--par);color:#fff}
 .sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;margin-top:4px;max-height:260px;overflow:auto;box-shadow:0 12px 30px #0f172a33}
 .sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-bottom:1px solid var(--line);font-size:14.5px}
 .sug small{color:var(--mut)}
@@ -139,7 +139,7 @@ const DEF_CAT={"ip":[["ASA PEADI 33MM 4GR AMA -1",13,4],["ASA PEADI 45MM 7GR AZU
 const DEF_MAQ=[{"id":"m22","n":"iny15","area":"ip","cat":"ip"},{"id":"m23","n":"iny13","area":"ip","cat":"ip"},{"id":"m24","n":"iny10","area":"ip","cat":"ip"},{"id":"m25","n":"iny9","area":"ip","cat":"ip"},{"id":"m26","n":"iny16","area":"ip","cat":"ic"},{"id":"m27","n":"iny17","area":"ip","cat":"ip"},{"id":"m28","n":"Inyc14","area":"ic","cat":"ic"},{"id":"m29","n":"Inyc8","area":"ic","cat":"ic"},{"id":"m30","n":"Inyc13","area":"ic","cat":"ic"},{"id":"m31","n":"Inyc9","area":"ic","cat":"ic"},{"id":"m32","n":"Inyc17","area":"ic","cat":"ic"}];
 const DEF_MOT=['Pin / noyo dañado','Cavidad obstruida','Material quemado','Fuga / goteo','Expulsor','Refrigeración','Rebaba','Esperando taller','Otro'];
 const DEF_MOTP=['Por taller','Cambio de molde','Falta de material','Sin operario','Sin programa','Daño / falla','Otro'];
-const TIPOS=[['cav','Cavidades tapadas','#ea580c'],['cic','Ciclo lento','#ca8a04'],['col','Cambio de color','#7c3aed'],['par','Máquina parada','#dc2626']];
+const TIPOS=[['cav','Cavidades tapadas','#f59e0b'],['cic','Ciclo lento','#0ea5e9'],['col','Cambio de color','#c026d3'],['par','Máquina parada','#dc2626']];
 const TNAME=Object.fromEntries(TIPOS.map(t=>[t[0],t[1]]));
 const KEY='spc_iny_v1';
 const $=id=>document.getElementById(id);
@@ -255,7 +255,7 @@ function tablaTapadas(eps,abiertas){const B=byId();if(!eps.length)return`<p clas
   return`<table class="tbl"><thead><tr><th>Máquina</th><th>Tapadas</th><th>${abiertas?'Lleva':'Duró'}</th><th class="n">Pérdida</th></tr></thead><tbody>${eps.map(e=>`<tr><td><b>${esc(B[e.maq]?.n)}</b><div class="muted">${esc(e.prod||'')}</div>${e.mot?`<span class="tag">${esc(e.mot)}</span>`:''}</td><td><b style="color:var(--cav)">${e.max}</b> de ${fmt(e.vs)}</td><td>${durTxt(e.dur)}<div class="muted">desde ${fecha(e.ini)}${e.resp?'<br>reportó '+esc(e.resp):''}</div></td><td class="n">${fmt(e.pz)} pz<div class="muted">${fmt(e.kg,1)} kg</div></td></tr>`).join('')}</tbody></table>`}
 function tablaParadas(eps){const B=byId();if(!eps.length)return'<p class="empty">Sin paradas en este periodo.</p>';
   return`<table class="tbl"><thead><tr><th>Máquina</th><th>Motivo</th><th>Duró</th><th class="n">Pérdida</th></tr></thead><tbody>${eps.map(e=>`<tr><td><b>${esc(B[e.maq]?.n)}</b><div class="muted">${esc(e.prod||'')}</div></td><td><span class="tag p">${esc(e.mot||'Sin motivo')}</span>${e.fin?'':'<div class="muted">sigue parada</div>'}</td><td>${durTxt(e.dur)}<div class="muted">desde ${fecha(e.ini)}${e.resp?'<br>reportó '+esc(e.resp):''}</div></td><td class="n">${fmt(e.pz)} pz<div class="muted">${fmt(e.kg,1)} kg</div></td></tr>`).join('')}</tbody></table>`}
-const leyenda=`<div class="leg">${TIPOS.map(([k,t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}<span><i style="background:#2563eb;height:3px;width:14px"></i>Eficiencia</span></div>`;
+const leyenda=`<div class="leg">${TIPOS.map(([k,t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}<span><i style="background:#0f172a;height:3px;width:14px"></i>Eficiencia</span></div>`;
 
 // ---------- gráficas ----------
 let charts=[];
@@ -266,14 +266,14 @@ function graficas(cv,a,b,M,pdf){const out=[];if(!window.Chart)return out;
   if(cv.dia){const dias=[];const d0=new Date(a);d0.setHours(0,0,0,0);for(let t=d0.getTime();t<b;t+=864e5)dias.push(t);
     const RD=dias.map(t=>resumen(M,Math.max(t,a),Math.min(t+864e5,b)));
     const lbl=dias.map(t=>new Date(t).toLocaleDateString('es-CO',{day:'numeric',month:'short'}));
-    out.push(new Chart(cv.dia,{data:{labels:lbl,datasets:[...TIPOS.map(([k,t,c])=>({type:'bar',label:t,data:RD.map(r=>Math.round(r[k])),backgroundColor:c,stack:'p',yAxisID:'y',borderRadius:3})),{type:'line',label:'Eficiencia %',data:RD.map(r=>r.ef==null?null:+r.ef.toFixed(1)),borderColor:'#2563eb',backgroundColor:'#2563eb',tension:.3,yAxisID:'y1',pointRadius:pdf?4:3,borderWidth:pdf?4:2}]},
+    out.push(new Chart(cv.dia,{data:{labels:lbl,datasets:[...TIPOS.map(([k,t,c])=>({type:'bar',label:t,data:RD.map(r=>Math.round(r[k])),backgroundColor:c,stack:'p',yAxisID:'y',borderRadius:3})),{type:'line',label:'Eficiencia %',data:RD.map(r=>r.ef==null?null:+r.ef.toFixed(1)),borderColor:'#0f172a',backgroundColor:'#0f172a',tension:.3,yAxisID:'y1',pointRadius:pdf?4:3,borderWidth:pdf?4:2}]},
       options:{...base,interaction:{mode:'index',intersect:false},plugins:{legend:lg},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{callback:v=>fmt(v)}},y1:{min:0,max:100,position:'right',grid:{display:false},ticks:{callback:v=>v+'%'}}}}}))}
   if(cv.maq){const pm=M.map(m=>[m.n,perdida(m.id,a,b)]).filter(x=>x[1].pz>0).sort((x,y)=>y[1].pz-x[1].pz);
     out.push(new Chart(cv.maq,{type:'bar',data:{labels:pm.map(x=>x[0]),datasets:TIPOS.map(([k,t,c])=>({label:t,data:pm.map(x=>Math.round(x[1][k])),backgroundColor:c,stack:'p',borderRadius:3}))},options:{...base,indexAxis:'y',plugins:{legend:lg},scales:{x:{stacked:true,beginAtZero:true,ticks:{callback:v=>fmt(v)}},y:{stacked:true,grid:{display:false}}}}}))}
   if(cv.mot){const mo={};for(const m of M)perdida(m.id,a,b,mo);
     const pa=Object.entries(mo).sort((x,y)=>y[1]-x[1]).slice(0,10),tot=Object.values(mo).reduce((s,v)=>s+v,0)||1;let ac=0;
-    const colM=k=>k==='Ciclo lento'?'#ca8a04':k.startsWith('Parada')?'#dc2626':'#ea580c';
-    out.push(new Chart(cv.mot,{data:{labels:pa.map(x=>x[0].replace('Parada · ','Parada: ')),datasets:[{type:'bar',label:'Piezas perdidas',data:pa.map(x=>Math.round(x[1])),backgroundColor:pa.map(x=>colM(x[0])),borderRadius:6,yAxisID:'y'},{type:'line',label:'% acumulado',data:pa.map(x=>Math.round((ac+=x[1])/tot*100)),borderColor:'#2563eb',backgroundColor:'#2563eb',yAxisID:'y1',borderWidth:pdf?4:2,pointRadius:pdf?5:3}]},
+    const colM=k=>k==='Ciclo lento'?'#0ea5e9':k==='Cambio de color'?'#c026d3':k.startsWith('Parada')?'#dc2626':'#f59e0b';
+    out.push(new Chart(cv.mot,{data:{labels:pa.map(x=>x[0].replace('Parada · ','Parada: ')),datasets:[{type:'bar',label:'Piezas perdidas',data:pa.map(x=>Math.round(x[1])),backgroundColor:pa.map(x=>colM(x[0])),borderRadius:6,yAxisID:'y'},{type:'line',label:'% acumulado',data:pa.map(x=>Math.round((ac+=x[1])/tot*100)),borderColor:'#0f172a',backgroundColor:'#0f172a',yAxisID:'y1',borderWidth:pdf?4:2,pointRadius:pdf?5:3}]},
       options:{...base,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxRotation:pdf?35:60,autoSkip:false}},y:{beginAtZero:true,ticks:{callback:v=>fmt(v)}},y1:{min:0,max:100,position:'right',grid:{display:false},ticks:{callback:v=>v+'%'}}}}}))}
   if(cv.area){const C=AREAS.map(([k,n])=>[n,resumen(delArea(k),a,b)]);
     out.push(new Chart(cv.area,{type:'bar',data:{labels:C.map(x=>x[0]),datasets:TIPOS.map(([k,t,c])=>({label:t,data:C.map(x=>Math.round(x[1][k])),backgroundColor:c,stack:'p',borderRadius:3}))},options:{...base,indexAxis:'y',plugins:{legend:{display:true,labels:{boxWidth:pdf?22:12}}},scales:{x:{stacked:true,beginAtZero:true,ticks:{callback:v=>fmt(v)}},y:{stacked:true,grid:{display:false}}}}}))}
@@ -298,8 +298,8 @@ function rTablero(){const b=Date.now(),a=b-PER*864e5,M=maqs(),mo={},R=resumen(M,
   <div class="grid2">${AREAS.filter(([k])=>AREA==='all'||AREA===k).map(([k])=>areaCard(k,a,b)).join('')}</div>
   <div class="grid2">
    <div class="card"><h3>Pérdida por día</h3><div class="sub">Piezas perdidas por causa y eficiencia del día</div>${leyenda}<div class="fig mt"><canvas id="g_dia"></canvas></div></div>
-   <div class="card"><h3>Motivos que más hacen perder</h3><div class="sub">De mayor a menor; la línea azul es el % acumulado</div><div class="fig" style="height:300px"><canvas id="g_mot"></canvas></div></div>
-   <div class="card"><h3>Pérdida por máquina</h3><div class="sub">Piezas perdidas por causa</div>${leyenda.replace(/<span><i style="background:#2563eb[^]*?<\/span>/,'')}<div class="fig mt" style="height:${Math.max(260,M.length*30+50)}px"><canvas id="g_maq"></canvas></div></div>
+   <div class="card"><h3>Motivos que más hacen perder</h3><div class="sub">De mayor a menor; la línea negra es el % acumulado</div><div class="fig" style="height:300px"><canvas id="g_mot"></canvas></div></div>
+   <div class="card"><h3>Pérdida por máquina</h3><div class="sub">Piezas perdidas por causa</div>${leyenda.replace(/<span><i style="background:#0f172a[^]*?<\/span>/,'')}<div class="fig mt" style="height:${Math.max(260,M.length*30+50)}px"><canvas id="g_maq"></canvas></div></div>
    <div class="card"><h3>Ciclo: estándar vs real</h3><div class="sub">Promedio del periodo</div><div class="scroll">${tablaCiclos(M,a,b)}</div></div>
    <div class="card"><h3>Cavidades tapadas ahora</h3><div class="sub">Desde cuándo y cuánto llevan perdido</div><div class="scroll">${tablaTapadas(M.flatMap(m=>episodios(m.id)).filter(e=>!e.fin).sort((x,y)=>x.ini-y.ini),true)}</div></div>
    <div class="card"><h3>Máquinas paradas ahora</h3><div class="sub">Motivo y tiempo parada</div><div class="scroll">${tablaParadas(M.flatMap(m=>paradas(m.id)).filter(e=>!e.fin))}</div></div>
@@ -318,7 +318,7 @@ function rRegistrar(){const k=S.regArea,M=delArea(k),hechas=M.filter(m=>enTurno(
   <div class="mgrid">`+M.map(m=>{const u=ult(m.id),t=tap(u),vs=num(u?.vs)||0,va=u&&!u.par?(num(u.va)??vs):0,ok=enTurno(m.id);
     const cls=!u?'':u.par?'p':t?'t':'';
     const st=!u?'<span class="muted">Sin reportes aún</span>':u.par?`<span style="color:var(--par)">Parada${u.mot?' · '+esc(u.mot):''}</span>${tap(ultProd(m.id))?`<br><span style="color:var(--cav);font-size:13px">y ${tap(ultProd(m.id))} tapada${tap(ultProd(m.id))>1?'s':''} pendiente${tap(ultProd(m.id))>1?'s':''}</span>`:''}`:t?`<span style="color:var(--cav)">${t} tapada${t>1?'s':''}</span>`:'<span style="color:var(--ok)">Todas trabajando</span>';
-    const ccTxt=u&&!u.par&&u.cc?'<br><span style="color:#7c3aed;font-size:13px">🎨 En cambio de color</span>':'';
+    const ccTxt=u&&!u.par&&u.cc?'<br><span style="color:#c026d3;font-size:13px">🎨 En cambio de color</span>':'';
     return`<button class="mq ${cls}" data-m="${m.id}"><b>${esc(m.n)}</b><small>${esc(u?.prod||'—')}</small>${vs&&!u.par?`<div class="dots">${Array.from({length:Math.min(vs,48)},(_,i)=>`<i class="${i>=va?'x':''}"></i>`).join('')}</div>`:''}<div class="st">${st}${ccTxt}</div><span class="pend ${ok?'si':'no'}">${ok?'✓ Reportada':'Falta reportar'}</span></button>`}).join('')+'</div>';
   $('main').innerHTML=h}
 let F=null;
@@ -342,8 +342,8 @@ function pintarReg(){const m=S.maq.find(x=>x.id===F.maq),vs=num(F.vs),va=num(F.v
   ${motRows(t)}`:(vs?'<div class="alert ok">✓ Todas las cavidades trabajando</div>':'')}
   <div class="f"><label for="cr">4 · Ciclo real que marca la máquina (s)</label><input id="cr" inputmode="decimal" value="${esc(F.cr)}"></div>
   <div class="f"><label>5 · ¿Está haciendo cambio de color?</label><div class="estado"><button data-cc="0" class="ok ${!F.cc?'on':''}">No</button><button data-cc="1" class="cc ${F.cc?'on':''}">Sí, cambio de color</button></div></div>
-  ${F.cc?`<div class="alert" style="background:#f1ebff;color:#5b21b6">🎨 Mientras esté en cambio de color, lo que sale de la máquina cuenta como pérdida. Cuando ya salga producto bueno, repórtala con <b>No</b>.</div>`:''}
-  ${lento?`<div class="alert cic">El ciclo va ${fmt(lento,1)}% más lento que el estándar · se pierden ~${fmt(pzc)} piezas por hora${kgh(pzc)}</div>`:''}`}
+  ${F.cc?`<div class="alert" style="background:#fdf4ff;color:#86198f">🎨 Mientras esté en cambio de color, lo que sale de la máquina cuenta como pérdida. Cuando ya salga producto bueno, repórtala con <b>No</b>.</div>`:''}
+  ${lento?`<div class="alert" style="background:#e0f2fe;color:#075985">El ciclo va ${fmt(lento,1)}% más lento que el estándar · se pierden ~${fmt(pzc)} piezas por hora${kgh(pzc)}</div>`:''}`}
   <div class="f"><label for="obs">Observación (opcional)</label><textarea id="obs" rows="2" placeholder="Ej. se avisó a taller">${esc(F.obs)}</textarea></div>
   <button class="btn p" id="guardar">Guardar reporte</button>
   ${u?`<button class="btn s" data-hist="${F.maq}" style="min-height:46px;font-size:15px">Ver o borrar reportes de esta máquina</button>`:''}`}
@@ -365,7 +365,7 @@ function rSeg(){const M=maqs(),B=byId();
   let h=`<div class="seg">${[['all','Las dos áreas'],...AREAS].map(([k,t])=>`<button data-area="${k}" class="${AREA===k?'on':''}">${t}</button>`).join('')}</div>
   <div class="gh">Novedades · primero las abiertas</div>`;
   if(!eps.length)h+='<p class="empty">Todavía no hay cavidades tapadas ni paradas registradas.</p>';
-  h+=eps.map(e=>`<div class="card mt"><div class="ach"><h3>${esc(B[e.maq]?.n)} · ${e.tipo==='cav'?`<span style="color:var(--cav)">${e.max} cavidad${e.max>1?'es':''} tapada${e.max>1?'s':''}</span>`:e.tipo==='col'?'<span style="color:#7c3aed">Cambio de color</span>':'<span style="color:var(--par)">Parada</span>'}</h3>${e.fin?'<span class="tag ok">Resuelta</span>':'<span class="tag p">Abierta</span>'}</div>
+  h+=eps.map(e=>`<div class="card mt"><div class="ach"><h3>${esc(B[e.maq]?.n)} · ${e.tipo==='cav'?`<span style="color:var(--cav)">${e.max} cavidad${e.max>1?'es':''} tapada${e.max>1?'s':''}</span>`:e.tipo==='col'?'<span style="color:#c026d3">Cambio de color</span>':'<span style="color:var(--par)">Parada</span>'}</h3>${e.fin?'<span class="tag ok">Resuelta</span>':'<span class="tag p">Abierta</span>'}</div>
    <div class="sub">${esc(e.prod||'')}</div>
    <div class="two" style="font-size:14.5px"><div><b>Desde</b><br>${fecha(e.ini)}</div><div><b>${e.fin?'Hasta':'Lleva'}</b><br>${e.fin?fecha(e.fin):durTxt(e.dur)}</div><div><b>Duración</b><br>${durTxt(e.dur)}</div><div><b>Pérdida</b><br>${fmt(e.pz)} pz · ${fmt(e.kg,1)} kg</div><div><b>Reportó</b><br>${esc(e.resp||'—')}</div><div><b>${e.fin?'Cerró':'Estado'}</b><br>${e.fin?esc(e.respFin||'—'):'Sigue abierta'}</div></div>
    ${e.mot?`<div style="margin-top:8px"><span class="tag ${e.tipo==='par'?'p':''}">${esc(e.mot)}</span></div>`:''}${e.obs?`<div class="muted" style="margin-top:6px;font-size:14px">${esc(e.obs)}</div>`:''}
@@ -452,7 +452,7 @@ async function pdfMes(){toast('Armando la presentación…');
     {columnStyles:{0:{fontStyle:'bold',cellWidth:70},1:{halign:'right'},2:{halign:'right'},3:{halign:'right',fontStyle:'bold'}},styles:{fontSize:12,cellPadding:3}});
   {const y0=doc.lastAutoTable.finalY+5,hh=Math.min(Hh-14-y0,(W-24)*420/1600),ww=hh*1600/420;doc.addImage(img('area',1600,420),'PNG',12,y0,Math.min(W-24,ww),hh)}
   // 4 por día
-  slide('Pérdida por día','Piezas perdidas por causa (barras) y eficiencia del día (línea azul)');doc.addImage(img('dia',1600,820),'PNG',12,36,W-24,(W-24)*820/1600);
+  slide('Pérdida por día','Piezas perdidas por causa (barras) y eficiencia del día (línea negra)');doc.addImage(img('dia',1600,820),'PNG',12,36,W-24,(W-24)*820/1600);
   // 5 por máquina
   slide('Pérdida por máquina','Piezas perdidas por causa en cada máquina');{const hh=Math.min(160,30+D.M.length*12);doc.addImage(img('maq',1600,Math.round(1600*hh/(W-24))),'PNG',12,36,W-24,hh)}
   // 6 motivos
