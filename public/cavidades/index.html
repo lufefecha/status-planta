@@ -163,6 +163,7 @@ let tab='tab',PER=7,AREA='all',MES=null;
 // ---------- nube ----------
 async function api(p,o={}){const h={'content-type':'application/json',...(o.headers||{})};if(PIN)h['x-pin']=PIN;return fetch(NUBE+'/api/iny'+p,{...o,headers:h,cache:'no-store'})}
 function setSync(t,c){$('sync').textContent=t;$('sync').className=c||''}
+function reemplazar(arr,desde,hasta){const dk=ts=>new Date(ts-5*36e5).toISOString().slice(0,10);const keep=S.ev.filter(e=>{const k=dk(e.ts);return k<desde||(hasta&&k>hasta)||S.pend.includes(e.id)||String(e.id).startsWith('demo')});const m=new Map(keep.map(e=>[e.id,e]));for(const e of arr)m.set(e.id,e);S.ev=[...m.values()].sort((a,b)=>a.ts-b.ts)}
 function mezclar(arr){const m=new Map(S.ev.map(e=>[e.id,e]));for(const e of arr)m.set(e.id,e);S.ev=[...m.values()].sort((a,b)=>a.ts-b.ts)}
 let syncing=false;
 async function sync(){if(syncing)return;syncing=true;let fail=false;
@@ -171,14 +172,14 @@ async function sync(){if(syncing)return;syncing=true;let fail=false;
       const r=await api('/eventos',{method:'POST',body:JSON.stringify(ev)});if(!r.ok){fail=true;break}S.pend.shift();guardar()}
     if(S.cfgDirty&&PIN){const r=await api('/config',{method:'PUT',body:JSON.stringify({maq:S.maq,cat:S.cat,mot:S.mot,motp:S.motp,ops:S.ops,migColor:true,migColor2:true})});if(r.ok)S.cfgDirty=false;else fail=true}
     const desde=new Date(Date.now()-100*864e5).toISOString().slice(0,10);
-    const r=await api('/eventos?desde='+desde);if(r.ok){mezclar(await r.json());if(!S.desde||S.desde>desde)S.desde=desde}else fail=true;
+    const r=await api('/eventos?desde='+desde);if(r.ok){reemplazar(await r.json(),desde);if(!S.desde||S.desde>desde)S.desde=desde}else fail=true;
     if(!S.cfgDirty){const c=await api('/config');if(c.ok){const j=await c.json();if(j&&Array.isArray(j.maq)){S.maq=j.maq;S.cat=j.cat;if(Array.isArray(j.mot)&&j.mot.length)S.mot=j.mot;if(Array.isArray(j.motp)&&j.motp.length)S.motp=j.motp;if(!j.migColor2)S.motp=S.motp.filter(x=>x!=='Cambio de color');if(Array.isArray(j.ops))S.ops=j.ops}}}
   }catch(e){fail=true}
   guardar();syncing=false;
   setSync(fail?(S.pend.length?`⏳ ${S.pend.length} reporte${S.pend.length>1?'s':''} por subir`:'⏳ Sin conexión · guardado en el celular'):'✓ Guardado en la nube',fail?'pend':'ok');
   if(!document.querySelector('.sheet.on')&&!document.activeElement?.matches('input,textarea'))render();
   if(fail)setTimeout(sync,30000)}
-async function traerRango(desde,hasta){try{const r=await api(`/eventos?desde=${desde}&hasta=${hasta}`);if(r.ok){mezclar(await r.json());if(!S.desde||desde<S.desde)S.desde=desde;guardar();return true}}catch(e){}return false}
+async function traerRango(desde,hasta){try{const r=await api(`/eventos?desde=${desde}&hasta=${hasta}`);if(r.ok){reemplazar(await r.json(),desde,hasta);if(!S.desde||desde<S.desde)S.desde=desde;guardar();return true}}catch(e){}return false}
 window.addEventListener('online',sync);
 
 // ---------- modelo ----------
@@ -344,7 +345,8 @@ function pintarReg(){const m=S.maq.find(x=>x.id===F.maq),vs=num(F.vs),va=num(F.v
   ${F.cc?`<div class="alert" style="background:#f1ebff;color:#5b21b6">🎨 Mientras esté en cambio de color, lo que sale de la máquina cuenta como pérdida. Cuando ya salga producto bueno, repórtala con <b>No</b>.</div>`:''}
   ${lento?`<div class="alert cic">El ciclo va ${fmt(lento,1)}% más lento que el estándar · se pierden ~${fmt(pzc)} piezas por hora${kgh(pzc)}</div>`:''}`}
   <div class="f"><label for="obs">Observación (opcional)</label><textarea id="obs" rows="2" placeholder="Ej. se avisó a taller">${esc(F.obs)}</textarea></div>
-  <button class="btn p" id="guardar">Guardar reporte</button>`}
+  <button class="btn p" id="guardar">Guardar reporte</button>
+  ${u?`<button class="btn s" data-hist="${F.maq}" style="min-height:46px;font-size:15px">Ver o borrar reportes de esta máquina</button>`:''}`}
 function ajustarMots(t){let tot=Object.values(F.mots).reduce((a,b)=>a+b,0);for(const k of Object.keys(F.mots).reverse()){if(tot<=t)break;const q=Math.min(F.mots[k],tot-t);F.mots[k]-=q;tot-=q;if(!F.mots[k])delete F.mots[k]}}
 function motRows(t){ajustarMots(t);const tot=Object.values(F.mots).reduce((a,b)=>a+b,0),falta=t-tot;
   const lista=[...S.mot,...Object.keys(F.mots).filter(k=>!S.mot.includes(k))];
@@ -370,7 +372,7 @@ function rSeg(){const M=maqs(),B=byId();
    <button class="btn s" style="min-height:46px;font-size:15px" data-hist="${e.maq}">Ver todos los reportes de la máquina</button></div>`).join('');
   $('main').innerHTML=h}
 function verHist(id){const m=S.maq.find(x=>x.id===id),l=evM(id).slice().reverse().slice(0,80);$('shT').textContent='Reportes · '+m.n;$('sheet').classList.add('on');
-  $('shB').innerHTML=l.length?'<div class="tl">'+l.map(e=>`<div><b>${fecha(e.ts)}</b> · Turno ${e.turno||turnoDe(e.ts)}${e.resp?` · <b>${esc(e.resp)}</b>`:''}<br>${e.par?`<span class="tag p">Parada${e.mot?' · '+esc(e.mot):''}</span>`:`${esc(e.prod||'')}<br>Cavidades ${fmt(num(e.va))} de ${fmt(num(e.vs))} · ciclo ${fmt(num(e.cr),1)} s (std ${fmt(num(e.cs),1)}) ${tap(e)?`<span class="tag">${tap(e)} tapada${tap(e)>1?'s':''}${e.mot?' · '+esc(e.mot):''}</span>`:'<span class="tag ok">completa</span>'}`}${e.obs?`<br><span class="muted">${esc(e.obs)}</span>`:''}</div>`).join('')+'</div>':'<p class="empty">Sin reportes.</p>'}
+  $('shB').innerHTML=l.length?'<div class="tl">'+l.map(e=>`<div><b>${fecha(e.ts)}</b> · Turno ${e.turno||turnoDe(e.ts)}${e.resp?` · <b>${esc(e.resp)}</b>`:''}<br>${e.par?`<span class="tag p">Parada${e.mot?' · '+esc(e.mot):''}</span>`:`${esc(e.prod||'')}<br>Cavidades ${fmt(num(e.va))} de ${fmt(num(e.vs))} · ciclo ${fmt(num(e.cr),1)} s (std ${fmt(num(e.cs),1)}) ${tap(e)?`<span class="tag">${tap(e)} tapada${tap(e)>1?'s':''}${e.mot?' · '+esc(e.mot):''}</span>`:'<span class="tag ok">completa</span>'}`}${e.obs?`<br><span class="muted">${esc(e.obs)}</span>`:''}<br><button class="del" data-evdel="${esc(e.id)}" style="width:auto;padding:6px 12px;margin-top:6px;font-size:13px">🗑 Borrar este reporte</button></div>`).join('')+'</div>':'<p class="empty">Sin reportes.</p>'}
 
 // ---------- informe mensual ----------
 const mesTxt=ym=>{const [y,m]=ym.split('-').map(Number);const t=new Date(y,m-1,1).toLocaleDateString('es-CO',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
@@ -515,6 +517,10 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button')
   if(d.nodemo!=null){S.ev=S.ev.filter(e=>!String(e.id).startsWith('demo'));S.pend=S.pend.filter(id=>!String(id).startsWith('demo'));guardar();render();return}
   if(d.m){abrirReg(d.m);return}
   if(d.hist){verHist(d.hist);return}
+  if(d.evdel){const e=S.ev.find(x=>x.id===d.evdel);if(!e)return;if(!(await pedirPin()))return;const m=S.maq.find(x=>x.id===e.maq);
+    if(!confirm(`¿Borrar el reporte de ${m?m.n:''} del ${fecha(e.ts)}${e.resp?' ('+e.resp+')':''}? No se puede deshacer.`))return;
+    if(!S.pend.includes(e.id)&&!String(e.id).startsWith('demo')){try{const r=await api(`/eventos/${encodeURIComponent(e.id)}?ts=${e.ts}`,{method:'DELETE'});if(r.status===401){PIN='';try{localStorage.removeItem('spc_pin')}catch(x){}toast('Clave incorrecta');return}if(!r.ok){toast('No se pudo borrar. Intenta de nuevo');return}}catch(x){toast('Sin conexión: no se pudo borrar');return}}
+    S.ev=S.ev.filter(x=>x.id!==e.id);S.pend=S.pend.filter(x=>x!==e.id);guardar();verHist(e.maq);toast('🗑 Reporte borrado');return}
   if(d.par!=null){const p=d.par==='1';if(p!==F.par){F.par=p;F.mot=''}pintarReg();return}
   if(d.cc!=null){F.cc=d.cc==='1';pintarReg();return}
   if(d.mot){F.mot=d.mot;pintarReg();return}
