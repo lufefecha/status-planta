@@ -95,7 +95,7 @@ nav.tabs button.on{color:var(--bl)}
 .mrow{display:flex;align-items:center;gap:8px;margin-top:7px}.mrow .mn{flex:1;min-height:50px;border:1.5px solid #cbd5e1;background:#fff;border-radius:12px;text-align:left;padding:8px 12px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.mrow .mn.on{border-color:var(--cav);background:var(--cavb);color:#9a3412}.mrow .mn b{min-width:30px;height:30px;border-radius:99px;background:var(--cav);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}.mrow .mm{width:50px;height:50px;flex:none;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font:900 24px 'Red Hat Display'}
 .estado{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .estado button{min-height:58px;border-radius:14px;border:2px solid #cbd5e1;background:#fff;font:900 18px "Red Hat Display"}
-.estado button.cc.on{background:#c026d3;border-color:#c026d3;color:#fff}.estado button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.estado button.pa.on{background:var(--par);border-color:var(--par);color:#fff}
+.estado button.cc.on{background:#c026d3;border-color:#c026d3;color:#fff}.estado button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.estado button.pa.on{background:var(--par);border-color:var(--par);color:#fff}.estado button.mj{grid-column:1/-1}.estado button.mj.on{background:#475569;border-color:#475569;color:#fff}
 .sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;margin-top:4px;max-height:260px;overflow:auto;box-shadow:0 12px 30px #0f172a33}
 .sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-bottom:1px solid var(--line);font-size:14.5px}
 .sug small{color:var(--mut)}
@@ -332,9 +332,9 @@ function pintarReg(){const m=S.maq.find(x=>x.id===F.maq),vs=num(F.vs),va=num(F.v
   $('shB').innerHTML=`<div class="muted" style="font-size:14px;font-weight:700">${ANAME[m.area]} · Turno ${turnoDe(Date.now())} · ${esc(S.resp)}${u?'<br>Último reporte: '+fecha(u.ts):''}</div>
   ${u?`<button class="btn s" id="igual">✓ Sigue igual que el último reporte</button><div class="muted" style="text-align:center;margin-top:8px">o cambia lo que sea distinto:</div>`:''}
   ${u&&u.par&&!F.par&&tap(ultProd(F.maq))?`<div class="alert cav">Antes de parar tenía ${tap(ultProd(F.maq))} cavidad${tap(ultProd(F.maq))>1?'es':''} tapada${tap(ultProd(F.maq))>1?'s':''}. Si la arreglaron, sube las cavidades con +.</div>`:''}
-  <div class="f"><label>1 · ¿Cómo está la máquina?</label><div class="estado"><button data-par="0" class="ok ${!F.par?'on':''}">Produciendo</button><button data-par="1" class="pa ${F.par?'on':''}">Parada</button></div></div>
+  <div class="f"><label>1 · ¿Cómo está la máquina?</label><div class="estado"><button data-par="0" class="ok ${!F.par?'on':''}">Produciendo</button><button data-par="1" class="pa ${F.par&&F.mot!=='Montaje'?'on':''}">Parada</button><button data-par="mj" class="mj ${F.par&&F.mot==='Montaje'?'on':''}">Montaje · cambio de referencia</button></div></div>
   ${F.par?`${pzp?`<div class="alert par">Mientras esté parada se dejan de producir ~${fmt(pzp)} piezas por hora${kgh(pzp)}.</div>`:''}
-  <div class="f"><label>2 · ¿Por qué está parada?</label><div class="chips">${S.motp.map(k=>`<button data-mot="${esc(k)}" class="${F.mot===k?'on':''}">${k}</button>`).join('')}</div></div>`
+  ${F.mot==='Montaje'?'<div class="alert" style="background:#f1f5f9;color:#334155">🔧 Máquina en montaje (cambio de referencia). Este tiempo cuenta como parada por montaje. Cuando termine y ya produzca, repórtala <b>Produciendo</b> con la referencia nueva.</div>':`<div class="f"><label>2 · ¿Por qué está parada?</label><div class="chips">${S.motp.map(k=>`<button data-mot="${esc(k)}" class="${F.mot===k?'on':''}">${k}</button>`).join('')}</div></div>`}`
   :`<div class="f"><label for="prod">2 · ¿Qué referencia está corriendo?</label><input id="prod" autocomplete="off" value="${esc(F.prod)}" placeholder="Escribe para buscar…"><div class="sug" id="sug" hidden></div></div>
   <div class="two f"><div><label for="vs">Cavidades del molde</label><input id="vs" inputmode="numeric" value="${esc(F.vs)}"></div><div><label for="cs">Ciclo estándar (s)</label><input id="cs" inputmode="decimal" value="${esc(F.cs)}"></div></div>
   <div class="f"><label>3 · ¿Cuántas cavidades están trabajando?</label><div class="step"><button data-st="-1" aria-label="Una menos">−</button><input id="va" inputmode="numeric" value="${esc(F.va)}"><button data-st="1" aria-label="Una más">+</button></div></div>
@@ -521,7 +521,7 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button')
     if(!confirm(`¿Borrar el reporte de ${m?m.n:''} del ${fecha(e.ts)}${e.resp?' ('+e.resp+')':''}? No se puede deshacer.`))return;
     if(!S.pend.includes(e.id)&&!String(e.id).startsWith('demo')){try{const r=await api(`/eventos/${encodeURIComponent(e.id)}?ts=${e.ts}`,{method:'DELETE'});if(r.status===401){PIN='';try{localStorage.removeItem('spc_pin')}catch(x){}toast('Clave incorrecta');return}if(!r.ok){toast('No se pudo borrar. Intenta de nuevo');return}}catch(x){toast('Sin conexión: no se pudo borrar');return}}
     S.ev=S.ev.filter(x=>x.id!==e.id);S.pend=S.pend.filter(x=>x!==e.id);guardar();verHist(e.maq);toast('🗑 Reporte borrado');return}
-  if(d.par!=null){const p=d.par==='1';if(p!==F.par){F.par=p;F.mot=''}pintarReg();return}
+  if(d.par!=null){if(d.par==='mj'){F.par=true;F.mot='Montaje'}else{const p=d.par==='1';if(p!==F.par||F.mot==='Montaje'){F.par=p;F.mot=''}}pintarReg();return}
   if(d.cc!=null){F.cc=d.cc==='1';pintarReg();return}
   if(d.mot){F.mot=d.mot;pintarReg();return}
   if(d.mm!=null){const vs=num(F.vs),va=num(F.va),t=vs!=null&&va!=null&&va<vs?vs-va:0,tot=Object.values(F.mots).reduce((a,b)=>a+b,0);
