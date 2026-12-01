@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Cavidades Inyección</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<style>
+/* VOICE: claro y sencillo, para operadores a pie de máquina y para la jefe en su informe
+   IDEA: cada máquina es un molde con puntos: verde trabaja, naranja tapada
+   PICTURE: tarjetas blancas sobre gris claro, números grandes, frases cortas
+   COLOUR and TYPE: azul planta #1d4ed8 para acciones; naranja = cavidades, ámbar = ciclo, rojo = paradas; Red Hat
+   LAYOUT: una columna en celular, dos en pantalla grande; pestañas abajo */
+:root{--bg:#f1f4f9;--pan:#fff;--pan2:#f1f4f9;--ink:#0f172a;--mut:#5b6678;--line:#dfe5ee;--bl:#1d4ed8;--blb:#e8efff;
+--cav:#ea580c;--cavb:#fff1e6;--cic:#ca8a04;--cicb:#fef7dc;--par:#dc2626;--parb:#fdecec;--ok:#16a34a;--okb:#e7f6ec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:17px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 12px;width:100%;min-height:50px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--bl);box-shadow:0 0 0 3px var(--blb)}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:700;color:var(--mut);margin:0 0 6px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px}
+header{padding:calc(12px + env(safe-area-inset-top)) 0 12px;background:#fff;border-bottom:1px solid var(--line)}
+.hb{display:flex;align-items:center;gap:10px}
+.hb h1{font-size:21px}.hb small{display:block;font:600 13px "Red Hat Text";color:var(--mut);margin-top:3px}
+#sync{font-weight:800}#sync.ok{color:var(--ok)}#sync.pend{color:var(--cic)}
+.ib{height:46px;min-width:46px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:800;padding:0 12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:9px 15px;font-weight:800;font-size:14.5px;color:var(--mut)}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 1px 2px #0f172a0a}
+.card h3{font-size:18px}.card .sub{color:var(--mut);font-size:14px;margin:2px 0 10px}
+.mt{margin-top:12px}
+.grid2{display:grid;gap:12px;margin-top:12px}
+@media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.k{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 14px}
+.k span{display:block;font-size:13.5px;font-weight:700;color:var(--mut)}
+.k b{display:block;font:900 clamp(26px,7.5vw,34px)/1.05 "Red Hat Display";margin-top:5px;white-space:nowrap}
+.k small{color:var(--mut);font-size:13px}
+.frase{font-size:17px;line-height:1.5}.frase b{font-weight:800}
+.big{font:900 46px/1 "Red Hat Display"}
+.ach{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ach span{color:var(--mut);font-weight:700;font-size:14px}
+.efrow{display:flex;align-items:flex-end;gap:16px;margin:12px 0 4px;flex-wrap:wrap}
+.efrow div{font-size:14px;color:var(--mut);font-weight:700}.efrow div b{display:block;font:900 22px "Red Hat Display";color:var(--ink)}
+.bar{margin-top:10px}.bar .l{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14.5px}
+.bar .t{height:12px;background:var(--pan2);border-radius:9px;overflow:hidden;margin-top:4px}.bar .t i{display:block;height:100%;border-radius:9px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.mini div{background:var(--pan2);border-radius:12px;padding:9px 11px;font-size:13px;color:var(--mut);font-weight:700}.mini b{display:block;font:900 19px "Red Hat Display";color:var(--ink)}
+.fig{position:relative;height:260px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{text-align:left;color:var(--mut);font-size:12.5px;font-weight:800;padding:7px 6px;border-bottom:1.5px solid var(--line)}
+.tbl td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.muted{color:var(--mut);font-size:13px}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:800;background:var(--cavb);color:#9a3412}
+.tag.ok{background:var(--okb);color:#166534}.tag.p{background:var(--parb);color:#991b1b}.tag.c{background:var(--cicb);color:#854d0e}
+.gh{font:800 13px "Red Hat Text";color:var(--mut);margin:20px 2px 0;text-transform:uppercase;letter-spacing:.05em}
+.areaPick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.areaPick button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px;font:900 18px "Red Hat Display";text-align:left}
+.areaPick button small{display:block;font:700 13px "Red Hat Text";color:var(--mut);margin-top:3px}
+.areaPick button.on{border-color:var(--bl);background:var(--blb)}
+.prog{height:12px;background:var(--pan2);border-radius:9px;overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;border-radius:9px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-top:12px}
+.mq{border:2px solid var(--line);background:#fff;border-radius:16px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:3px}
+.mq b{font:900 21px "Red Hat Display"}.mq small{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mq.t{border-color:var(--cav)}.mq.p{border-color:var(--par);background:#fffafa}
+.mq .pend{margin-top:4px;font-weight:800;font-size:13px;border-radius:8px;padding:4px 8px;align-self:flex-start}
+.mq .pend.si{background:var(--okb);color:#166534}.mq .pend.no{background:#fff7d6;color:#854d0e}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--ok)}.dots i.x{background:#fff;box-shadow:0 0 0 3px var(--cav) inset}
+.mq .st{font-weight:800;font-size:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fffffff2;backdrop-filter:blur(8px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{border:0;background:none;height:66px;font-weight:800;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav.tabs button i{font-style:normal;font-size:20px}
+nav.tabs button.on{color:var(--bl)}
+.sheet{position:fixed;inset:0;z-index:50;background:#0f172a80;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sin{background:var(--bg);width:100%;max-width:640px;max-height:94vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.sh{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid var(--line)}
+.sh h3{flex:1;font-size:23px}
+.sb{overflow:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom))}
+.f{margin-top:14px;position:relative}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:58px;height:58px;flex:none;border-radius:14px;border:1.5px solid #cbd5e1;background:#fff;font:900 28px "Red Hat Display"}
+.step input{text-align:center;font:900 28px "Red Hat Display";height:58px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{border:1.5px solid #cbd5e1;background:#fff;border-radius:99px;padding:10px 14px;font-weight:800;font-size:14.5px;min-height:44px}
+.chips button.on{background:var(--cav);border-color:var(--cav);color:#fff}
+.mrow{display:flex;align-items:center;gap:8px;margin-top:7px}.mrow .mn{flex:1;min-height:50px;border:1.5px solid #cbd5e1;background:#fff;border-radius:12px;text-align:left;padding:8px 12px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}.mrow .mn.on{border-color:var(--cav);background:var(--cavb);color:#9a3412}.mrow .mn b{min-width:30px;height:30px;border-radius:99px;background:var(--cav);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:15px}.mrow .mm{width:50px;height:50px;flex:none;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font:900 24px 'Red Hat Display'}
+.estado{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.estado button{min-height:58px;border-radius:14px;border:2px solid #cbd5e1;background:#fff;font:900 18px "Red Hat Display"}
+.estado button.cc.on{background:#c026d3;border-color:#c026d3;color:#fff}.estado button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}.estado button.pa.on{background:var(--par);border-color:var(--par);color:#fff}.estado button.mj{grid-column:1/-1}.estado button.mj.on{background:#475569;border-color:#475569;color:#fff}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;margin-top:4px;max-height:260px;overflow:auto;box-shadow:0 12px 30px #0f172a33}
+.sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-bottom:1px solid var(--line);font-size:14.5px}
+.sug small{color:var(--mut)}
+.btn{width:100%;min-height:56px;border-radius:14px;border:0;font-weight:900;font-size:17px;margin-top:14px}
+.btn.p{background:var(--bl);color:#fff}.btn.s{background:#fff;border:1.5px solid #cbd5e1}
+.alert{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:700}
+.alert.cav{background:var(--cavb);color:#9a3412}.alert.cic{background:var(--cicb);color:#854d0e}.alert.par{background:var(--parb);color:#991b1b}.alert.ok{background:var(--okb);color:#166534}.alert.bl{background:var(--blb);color:#1e3a8a}
+.tl{border-left:3px solid var(--line);margin:10px 0 0 6px;padding-left:12px}
+.tl div{margin-bottom:12px;font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-weight:800;font-size:14.5px;transition:.25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.ed{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.del{width:50px;flex:none;border-radius:12px;border:0;background:var(--parb);color:#991b1b;font-weight:900}
+.empty{color:var(--mut);padding:10px 2px}
+.scroll{overflow-x:auto}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;font-weight:700;color:var(--mut);margin-top:6px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.delta{font-size:14px;font-weight:800}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="wrap">
+  <div class="hb"><div style="flex:1"><h1>Cavidades · Inyección</h1><small>Soluciones Plásticas · <span id="sync">…</span></small></div>
+  <button class="ib" id="bRef" aria-label="Actualizar">↻</button></div>
+</div></header>
+<main class="wrap" id="main"></main>
+<nav class="tabs">
+  <button data-tab="tab" class="on"><i>▦</i>Tablero</button>
+  <button data-tab="reg"><i>✎</i>Reportar</button>
+  <button data-tab="seg"><i>◷</i>Historial</button>
+  <button data-tab="inf"><i>▤</i>Informe</button>
+  <button data-tab="aj"><i>⚙︎</i>Ajustes</button>
+</nav>
+<div class="sheet" id="sheet"><div class="sin"><div class="sh"><h3 id="shT"></h3><button class="ib" id="shX" aria-label="Cerrar">✕</button></div><div class="sb" id="shB"></div></div></div>
+<div class="toast" id="toast"></div>
+<div id="off" style="position:fixed;left:-99999px;top:0" aria-hidden="true"></div>
+<script>
+{
+const NUBE='https://moonlit-stroopwafel-07c2e4.netlify.app';
+const AREAS=[['ip','Inyección PET'],['ic','Inyección Convencional']];
+const ANAME=Object.fromEntries(AREAS);
+const DEF_CAT={"ip":[["ASA PEADI 33MM 4GR AMA -1",13,4],["ASA PEADI 45MM 7GR AZU -1",14.4,2],["CONO PP 13.5GR NEG",40,8],["E PEAD 3800CC 122GR BLA RC33 GENERICO",20,1],["E PET 1000CC 46,5GR AMB SE45",12,2],["PREF PET 103,5GR NAT RC45",50,8],["PREF PET 105GR BLA SE45",55,8],["PREF PET 10GR NAT RC18",21,12],["PREF PET 10GR NAT RC20",22,12],["PREF PET 12GR NAT RC26,7",16,16],["PREF PET 13,5GR NAT RC20",22,12],["PREF PET 13.5GR NAT RC20",22,12],["PREF PET 14GR NAT RC26,7 -1",19,16],["PREF PET 16,5GR NAT RC28L",22,16],["PREF PET 16GR NAT RC28/1881",20,16],["PREF PET 17GR NAT RC24",28.5,12],["PREF PET 18GR AMB RC28",22,16],["PREF PET 18GR NAT RC28",22,16],["PREF PET 18GR NAT RC28L",22,16],["PREF PET 19G NAT RC28/1881",28,16],["PREF PET 20,6GR NAT RC26,7",21,16],["PREF PET 20GR BLA RC24/410",27.5,8],["PREF PET 20GR NAT RC24/410 HF TRIANGULAR",27.5,12],["PREF PET 21GR NAT RC26,7",21,24],["PREF PET 22GR NAT RC24/410",32,8],["PREF PET 22GR NAT RC28",33,16],["PREF PET 22GR NAT RC28 HF",31,16],["PREF PET 22GR NAT RC28 HF-1",31,16],["PREF PET 23,5GR NAT RC26,7",24,24],["PREF PET 23GR NAT RC26,7",24,16],["PREF PET 24GR NAT RC24/410",30,12],["PREF PET 25GR NAT RC28",24,16],["PREF PET 26GR BLA SE45",24,8],["PREF PET 28GR AMB RC43 FOAMER",30,12],["PREF PET 28GR AZUL RC28 SUAV",27,16],["PREF PET 28GR BLA RC43 FOAMER",30,12],["PREF PET 28GR NAT RC28",27,16],["PREF PET 28GR NAT RC43 FOAMER",30,12],["PREF PET 28GR VER RC28 SUAV",27,16],["PREF PET 30,5GR NAT RC28",30,16],["PREF PET 30,5GR NAT RC28 + ADTVO",28,16],["PREF PET 30GR AMB SE45",24,8],["PREF PET 30GR AZUL RC28 SUAV",30,16],["PREF PET 30GR BLA RC45",24,8],["PREF PET 30GR BLA SE45",24,8],["PREF PET 30GR BLA SE45 EXP",24,8],["PREF PET 30GR NAT SE45",20,8],["PREF PET 30GR VER RC28 SUAV",30,16],["PREF PET 31GR NAT RC28/410",29.5,16],["PREF PET 32GR AMB RC28CR",26,16],["PREF PET 32GR NAT RC28CR",26,16],["PREF PET 34GR NAT RC28/410",30,16],["PREF PET 37,6GR NAT RC53MM",28,4],["PREF PET 38GR NAT RC33 HF",31,8],["PREF PET 39,5GR NAT RC45 PASTILLERO",32,8],["PREF PET 39GR NAT RC33",29,8],["PREF PET 42,5GR NAT RC28",38,16],["PREF PET 46,5GR AMB SE45",27,8],["PREF PET 46,5GR BLA SE45",28,8],["PREF PET 46,5GR BLA SE45 2,5% INVESA",28,8],["PREF PET 46,5GR BLA SE45 EXP",28,8],["PREF PET 46,5GR NAT SE45",28,8],["PREF PET 47GR NAT RC33",28,12],["PREF PET 53GR NAT RC33",38,12],["PREF PET 53GR NAT RC33 PCR 30%",40,12],["PREF PET 60GR NAT RC33",37.5,12],["PREF PET 62GR BLA SE45",48,8],["PREF PET 63,5GR BLA SE45",49,8],["PREF PET 63,5GR BLA SE45 EXP",49,8],["PREF PET 88GR NAT SE45",45,8],["PREF PET 8GR NAT RC26,7",22,16],["PREF PET 92GR NAT RC33",54,8],["TA PEAD 223GR MOR PINTURA MAQUILA",32,1],["TA PEAD 223GR NEG PINTURA MAQUILA",32,1],["TA PP 28MM 2,8GR BLA L/INC",14,8],["TA PP 28MM 2,8GR VER L/INC",12,8],["TA PP 80MM 12GR NAR RC CON LOGO CHOCO",18.6,8],["TSC PEADI 26,7MM 0,9GR AMA",7.5,8],["TSC PEADI 26,7MM 0,9GR BLA",7.5,8]],"ic":[["ADAP PP 9GR BLA RC45 ESTRIADO RETY",16,4],["ASA PEADI 33MM 4GR AMA -1",13,4],["ASA PEADI 33MM 4GR BLA -1",13,4],["ASA PEADI 45MM 7GR AZU -1",14.4,2],["ASA PEADI 45MM 7GR BLA -1",14.4,2],["CONO PP 13.5GR NEG",40,8],["PCTR PEAD 7 VER BOX BTC/TXP",18,2],["PCTR PEAD 7\" VER BOX BTC/TXP",120,1],["PCTR PEAD 7\" VER PIN BTC",120,1],["PCTR PEAD 9-5/8\" VER BOX BTC/TXP",134,1],["PCTR PEAD 9-5/8\" VER PIN BTC",134,1],["SERV - TA PP 45MM 9GR AZU L/INC VENAS FI",26,8],["ST PP 15GR NAT DOSIF INVESA",18,2],["T S/L PEAD 60MM 16GR AMA LI",26,4],["T S/L PEAD 60MM 16GR AZU LI",26,4],["T S/L PEAD 60MM 16GR BLA LI",26,4],["T S/L PEAD 60MM 16GR NAT LI",26,4],["T S/L PEAD 60MM 16GR ROJ LI",26,4],["T S/L PEAD 60MM 16GR VER LI",24,4],["T S/L PEADI 45MM 10,4GR ROJ INVESA",30,5],["T S/L PP 45MM 10,8GR BLA DE SEG",24,8],["T S/L PP 45MM 10,8GR ROJ DE SEG",22,8],["T S/L PP 51MM 10,8GR BLA",25,8],["T S/L PP 60MM 16GR AMA LI",26,4],["T S/L PP 60MM 16GR BLA LI",26,4],["T S/L PP 60MM 16GR NAT",26,4],["T S/L PP 60MM 16GR NAT LI",26,4],["T S/L PP 60MM 16GR NAT TEAM",26,4],["T S/L PP 60MM 16GR ROJ LI",26,4],["T S/L PP 60MM 16GR VER LI",26,4],["TA PEADI 18MM 1,2GR ROJ L/INC",12,8],["TA PEADI 33MM 2,6GR AMA L/INC SIN CORTAR",13,8],["TA PEADI 33MM 2,6GR AZU L/INC SIN CORTAR",12,8],["TA PEADI 33MM 2,6GR BLA L/INC SIN CORTAR",13,8],["TA PP 18MM 1,2GR BLA L/INC",12.8,8],["TA PP 28MM 2,8GR AMA L/INC",12,8],["TA PP 28MM 2,8GR BLA L/INC",14,8],["TA PP 28MM 2,8GR FUC L/INC",14,8],["TA PP 28MM 2,8GR ROJ L/INC",12,8],["TA PP 28MM 2,8GR VER L/INC",15.75,8],["TA PP 33MM 2,6GR AZU",12,8],["TA PP 33MM 2,6GR FUC",12,8],["TA PP 33MM 2,6GR NAT",12,8],["TA PP 33MM 8,7GR BLA OB INGLES",25,8],["TA PP 45MM 10GR BLA ARE DP45 PERLADO",24,8],["TA PP 45MM 10GR GRI ARE DP45 PERLADO",24,8],["TA PP 45MM 10GR NAT ARE DP45",24,8],["TA PP 45MM 9GR AZU L/INC VENAS FINAS",26,8],["TA PP 45MM 9GR BLA L/INC VENAS FINAS",26,8],["TA PP 53MM 10GR AVE BAYER",18,8],["TA PP 53MM 10GR AZU BAYER",18,8],["TA PP 53MM 10GR NAT BAYER",18,8],["TA PP 53MM 10GR NEG BAYER",18,8],["TA PP 53MM 10GR ROS BAYER",18,8],["TA PP 55MM 11GR AZU ARE PERLADO",18,8],["TA PP 55MM 11GR AZU LI",20,8],["TA PP 55MM 11GR AZU LI DEO PIES",19,8],["TA PP 55MM 11GR DOR ARE",19,8],["TA PP 55MM 11GR GRIS ARENADA SOLIDA",18,8],["TA PP 55MM 11GR GRIS PLATA ARENADA",19,8],["TA PP 55MM 11GR MOR ARE SILKAMEDIC",19,8],["TA PP 55MM 11GR NAR LI TRASL",19,8],["TA PP 55MM 11GR NAT ARE TRASL DOMED",19,8],["TA PP 55MM 11GR NEG LI PLENA JGB",18,8],["TA PP 55MM 11GR ROJ LI",20,8],["TP PEADI 12,5GR VER FILTRO BIOXTEND",28.8,4],["TP PEBD 18MM 0,5GR NAT DOSIFICADOR",13,8],["TP PP 60MM 6,2GR NAT FT CHICLE",25,4],["TSC PEADI 26,7MM 0,9GR AMA",7,8],["TSC PEADI 26,7MM 0,9GR AZU",6.2,8],["TSC PEADI 26,7MM 0,9GR BLA",6.2,8],["TSC PEADI 26,7MM 0,9GR NAT",6,8],["TSC PEADI 26,7MM 0,9GR ROJ",6,8]]};
+const DEF_MAQ=[{"id":"m22","n":"iny15","area":"ip","cat":"ip"},{"id":"m23","n":"iny13","area":"ip","cat":"ip"},{"id":"m24","n":"iny10","area":"ip","cat":"ip"},{"id":"m25","n":"iny9","area":"ip","cat":"ip"},{"id":"m26","n":"iny16","area":"ip","cat":"ic"},{"id":"m27","n":"iny17","area":"ip","cat":"ip"},{"id":"m28","n":"Inyc14","area":"ic","cat":"ic"},{"id":"m29","n":"Inyc8","area":"ic","cat":"ic"},{"id":"m30","n":"Inyc13","area":"ic","cat":"ic"},{"id":"m31","n":"Inyc9","area":"ic","cat":"ic"},{"id":"m32","n":"Inyc17","area":"ic","cat":"ic"}];
+const DEF_MOT=['Pin / noyo dañado','Cavidad obstruida','Material quemado','Fuga / goteo','Expulsor','Refrigeración','Rebaba','Esperando taller','Otro'];
+const DEF_MOTP=['Por taller','Cambio de molde','Falta de material','Sin operario','Sin programa','Daño / falla','Otro'];
+const TIPOS=[['cav','Cavidades tapadas','#f59e0b'],['cic','Ciclo lento','#0ea5e9'],['col','Cambio de color','#c026d3'],['par','Máquina parada','#dc2626']];
+const TNAME=Object.fromEntries(TIPOS.map(t=>[t[0],t[1]]));
+const KEY='spc_iny_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
+const fmt=(n,d=0)=>n==null||!isFinite(n)?'—':Number(n).toLocaleString('es-CO',{maximumFractionDigits:d,minimumFractionDigits:0});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const gramos=p=>{const m=String(p||'').toUpperCase().match(/(\d+(?:[.,]\d+)?)\s*GR?\b/);return m?parseFloat(m[1].replace(',','.')):null};
+const pct=v=>v==null?'—':fmt(v,1)+'%';
+const lentoTxt=v=>v==null?'—':(v>0?'+':'')+fmt(v,1)+'%';
+const efCol=v=>v==null?'var(--ink)':v>=90?'var(--ok)':v>=80?'var(--cic)':'var(--par)';
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+
+// ---------- estado ----------
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{};S.maq=S.maq||DEF_MAQ.map(m=>({...m}));S.cat=S.cat||JSON.parse(JSON.stringify(DEF_CAT));S.ev=S.ev||[];S.pend=S.pend||[];S.resp=S.resp||'';S.cfgDirty=!!S.cfgDirty;S.regArea=S.regArea||'ip';S.desde=S.desde||null;S.mot=Array.isArray(S.mot)&&S.mot.length?S.mot:[...DEF_MOT];S.motp=Array.isArray(S.motp)&&S.motp.length?S.motp:[...DEF_MOTP];S.ops=Array.isArray(S.ops)?S.ops:[];
+let PIN='';try{PIN=localStorage.getItem('spc_pin')||''}catch(e){}
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('⚠ No se pudo guardar en este celular')}}
+let tab='tab',PER=7,AREA='all',MES=null;
+
+// ---------- nube ----------
+async function api(p,o={}){const h={'content-type':'application/json',...(o.headers||{})};if(PIN)h['x-pin']=PIN;return fetch(NUBE+'/api/iny'+p,{...o,headers:h,cache:'no-store'})}
+function setSync(t,c){$('sync').textContent=t;$('sync').className=c||''}
+function reemplazar(arr,desde,hasta){const dk=ts=>new Date(ts-5*36e5).toISOString().slice(0,10);const keep=S.ev.filter(e=>{const k=dk(e.ts);return k<desde||(hasta&&k>hasta)||S.pend.includes(e.id)||String(e.id).startsWith('demo')});const m=new Map(keep.map(e=>[e.id,e]));for(const e of arr)m.set(e.id,e);S.ev=[...m.values()].sort((a,b)=>a.ts-b.ts)}
+function mezclar(arr){const m=new Map(S.ev.map(e=>[e.id,e]));for(const e of arr)m.set(e.id,e);S.ev=[...m.values()].sort((a,b)=>a.ts-b.ts)}
+let syncing=false;
+async function sync(){if(syncing)return;syncing=true;let fail=false;
+  try{
+    while(S.pend.length){const ev=S.ev.find(e=>e.id===S.pend[0]);if(!ev){S.pend.shift();continue}
+      const r=await api('/eventos',{method:'POST',body:JSON.stringify(ev)});if(!r.ok){fail=true;break}S.pend.shift();guardar()}
+    if(S.cfgDirty&&PIN){const r=await api('/config',{method:'PUT',body:JSON.stringify({maq:S.maq,cat:S.cat,mot:S.mot,motp:S.motp,ops:S.ops,migColor:true,migColor2:true})});if(r.ok)S.cfgDirty=false;else fail=true}
+    const desde=new Date(Date.now()-100*864e5).toISOString().slice(0,10);
+    const r=await api('/eventos?desde='+desde);if(r.ok){reemplazar(await r.json(),desde);if(!S.desde||S.desde>desde)S.desde=desde}else fail=true;
+    if(!S.cfgDirty){const c=await api('/config');if(c.ok){const j=await c.json();if(j&&Array.isArray(j.maq)){S.maq=j.maq;S.cat=j.cat;if(Array.isArray(j.mot)&&j.mot.length)S.mot=j.mot;if(Array.isArray(j.motp)&&j.motp.length)S.motp=j.motp;if(!j.migColor2)S.motp=S.motp.filter(x=>x!=='Cambio de color');if(Array.isArray(j.ops))S.ops=j.ops}}}
+  }catch(e){fail=true}
+  guardar();syncing=false;
+  setSync(fail?(S.pend.length?`⏳ ${S.pend.length} reporte${S.pend.length>1?'s':''} por subir`:'⏳ Sin conexión · guardado en el celular'):'✓ Guardado en la nube',fail?'pend':'ok');
+  if(!document.querySelector('.sheet.on')&&!document.activeElement?.matches('input,textarea'))render();
+  if(fail)setTimeout(sync,30000)}
+async function traerRango(desde,hasta){try{const r=await api(`/eventos?desde=${desde}&hasta=${hasta}`);if(r.ok){reemplazar(await r.json(),desde,hasta);if(!S.desde||desde<S.desde)S.desde=desde;guardar();return true}}catch(e){}return false}
+window.addEventListener('online',sync);
+
+// ---------- modelo ----------
+const maqs=()=>AREAS.flatMap(([a])=>S.maq.filter(m=>m.area===a)).filter(m=>AREA==='all'||m.area===AREA);
+const delArea=k=>S.maq.filter(m=>m.area===k);
+const todas=()=>AREAS.flatMap(([a])=>delArea(a));
+const evM=id=>S.ev.filter(e=>e.maq===id).sort((a,b)=>a.ts-b.ts);
+const ult=id=>{const l=evM(id);return l[l.length-1]||null};
+const ultProd=id=>{const l=evM(id);for(let i=l.length-1;i>=0;i--)if(!l[i].par)return l[i];return null};
+const tap=e=>e&&!e.par?Math.max(0,Math.round((num(e.vs)||0)-(num(e.va)??num(e.vs)??0))):0;
+const turnoDe=ts=>{const h=new Date(ts).getHours();return h>=6&&h<14?'Mañana':h>=14&&h<22?'Tarde':'Noche'};
+const iniTurno=ts=>{const d=new Date(ts),h=d.getHours();const x=new Date(d);x.setMinutes(0,0,0);if(h>=6&&h<14)x.setHours(6);else if(h>=14&&h<22)x.setHours(14);else{if(h<6)x.setDate(x.getDate()-1);x.setHours(22)}return x.getTime()};
+const enTurno=id=>evM(id).some(e=>e.ts>=iniTurno(Date.now()));
+const fecha=ts=>new Date(ts).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const durTxt=ms=>{const h=ms/36e5;if(h<1)return Math.max(1,Math.round(ms/6e4))+' min';if(h<48)return fmt(h,1)+' h';return fmt(h/24,1)+' días'};
+const motsDe=e=>e&&e.mots&&typeof e.mots==='object'?e.mots:(e&&e.mot?{[e.mot]:Math.max(1,tap(e))}:{});
+const motsTxt=m=>Object.entries(m).filter(([k,c])=>c>0).map(([k,c])=>c>1?`${k} ×${c}`:k).join(' · ');
+function evX(id){let last={};return evM(id).map(e=>{if(!e.par){last=e;return e}return{...e,prod:e.prod||last.prod,vs:e.vs??last.vs,cs:e.cs??last.cs}})}
+function tramos(id,a,b,fn){const l=evX(id);for(let i=0;i<l.length;i++){const e=l[i],t0=Math.max(e.ts,a),t1=Math.min(i+1<l.length?l[i+1].ts:Date.now(),b);if(t1>t0)fn(e,t0,t1)}}
+// pérdida = producción estándar − producción real, separada en cavidades, ciclo y paradas
+function perdida(id,a,b,mo){const r={pz:0,kg:0,cav:0,cic:0,par:0,col:0,kcav:0,kcic:0,kpar:0,kcol:0,hcol:0,std:0,hcav:0,hpar:0,ts:0,tcs:0,tcr:0};
+  const add=(k,v)=>{if(mo&&v>0)mo[k]=(mo[k]||0)+v};
+  tramos(id,a,b,(e,t0,t1)=>{const s=(t1-t0)/1000,vs=num(e.vs)||0,cs=num(e.cs)||num(e.cr),g=(gramos(e.prod)||0)/1000;if(!vs||!cs)return;const std=vs*s/cs;r.std+=std;
+    if(e.par){r.par+=std;r.kpar+=std*g;r.hpar+=s/3600;add('Parada · '+(e.mot||'sin motivo'),std);return}
+    const va=Math.min(vs,num(e.va)??vs),cr=num(e.cr)||cs,n=vs-va,pc=n*s/cs,pk=Math.max(0,va*s*(1/cs-1/cr));
+    r.cav+=pc;r.cic+=pk;r.kcav+=pc*g;r.kcic+=pk*g;if(n)r.hcav+=n*s/3600;
+    if(e.cc){const pr=va*s/cr;r.col+=pr;r.kcol+=pr*g;r.hcol+=s/3600;add('Cambio de color',pr)}
+    r.ts+=s;r.tcs+=s*cs;r.tcr+=s*cr;if(n&&e.mots){const ms=Object.entries(e.mots).filter(([k,c])=>c>0),tt=ms.reduce((x,[k,c])=>x+c,0);if(tt)ms.forEach(([k,c])=>add(k,pc*c/tt));else add('Tapada sin motivo',pc)}else add(e.mot||'Tapada sin motivo',pc);add('Ciclo lento',pk)});
+  r.pz=r.cav+r.cic+r.par+r.col;r.kg=r.kcav+r.kcic+r.kpar+r.kcol;return r}
+function resumen(M,a,b,mo){const T={pz:0,kg:0,cav:0,cic:0,par:0,col:0,kcav:0,kcic:0,kpar:0,kcol:0,hcol:0,std:0,hcav:0,hpar:0,ts:0,tcs:0,tcr:0};for(const m of M){const p=perdida(m.id,a,b,mo);for(const k in T)T[k]+=p[k]||0}
+  T.ef=T.std?(T.std-T.pz)/T.std*100:null;T.lento=T.tcs?(T.tcr/T.tcs-1)*100:null;return T}
+function ahora(M){let t=0,c=0,af=0,par=0;for(const m of M){const u=ult(m.id);if(!u)continue;if(u.par){par++;continue}c+=num(u.vs)||0;const n=tap(u);t+=n;if(n)af++}return{t,c,af,par}}
+// episodios de cavidades tapadas (misma referencia) y de paradas
+function episodios(id){const l=evM(id),out=[];let cur=null;
+  for(const e of l){if(e.par)continue;const n=tap(e),ref=(e.prod||'').toUpperCase();
+    if(n>0){if(cur&&cur.ref===ref){cur.max=Math.max(cur.max,n);cur.n=n;if(e.mot)cur.mot=e.mot;if(e.obs)cur.obs=e.obs}
+      else{if(cur){cur.fin=e.ts;out.push(cur)}cur={maq:id,ref,prod:e.prod,ini:e.ts,fin:null,n,max:n,mot:e.mot||'',obs:e.obs||'',vs:num(e.vs),resp:e.resp||'',respFin:''}}}
+    else if(cur){cur.fin=e.ts;cur.respFin=e.resp||'';out.push(cur);cur=null}}
+  if(cur)out.push(cur);
+  for(const ep of out){const p=perdida(id,ep.ini,ep.fin||Date.now());ep.pz=p.cav;ep.kg=p.kcav;ep.dur=(ep.fin||Date.now())-ep.ini}
+  return out}
+function colores(id){const l=evM(id).filter(e=>!e.par),out=[];let cur=null;
+  for(const e of l){if(e.cc){if(!cur)cur={maq:id,prod:e.prod,ini:e.ts,fin:null,obs:e.obs||'',resp:e.resp||'',respFin:''};else{cur.prod=e.prod;if(e.obs)cur.obs=e.obs}}
+    else if(cur){cur.fin=e.ts;cur.respFin=e.resp||'';out.push(cur);cur=null}}
+  if(cur)out.push(cur);
+  for(const ep of out){const p=perdida(id,ep.ini,ep.fin||Date.now());ep.pz=p.col;ep.kg=p.kcol;ep.dur=(ep.fin||Date.now())-ep.ini}
+  return out}
+function paradas(id){const l=evX(id),out=[];let cur=null;
+  for(const e of l){if(e.par){if(cur&&cur.mot===(e.mot||'')){if(e.obs)cur.obs=e.obs}else{if(cur){cur.fin=e.ts;out.push(cur)}cur={maq:id,prod:e.prod,ini:e.ts,fin:null,mot:e.mot||'',obs:e.obs||'',resp:e.resp||'',respFin:''}}}
+    else if(cur){cur.fin=e.ts;cur.respFin=e.resp||'';out.push(cur);cur=null}}
+  if(cur)out.push(cur);
+  for(const ep of out){const p=perdida(id,ep.ini,ep.fin||Date.now());ep.pz=p.par;ep.kg=p.kpar;ep.dur=(ep.fin||Date.now())-ep.ini}
+  return out}
+const cruza=(ep,a,b)=>ep.ini<b&&(ep.fin||Date.now())>a;
+function cumplimiento(M,a,b){const turnos=Math.max(1,Math.ceil((Math.min(b,Date.now())-iniTurno(a))/(8*36e5)));let hechos=0;
+  for(const m of M){const set=new Set(S.ev.filter(e=>e.maq===m.id&&e.ts>=a&&e.ts<b).map(e=>iniTurno(e.ts)));hechos+=Math.min(set.size,turnos)}
+  return{hechos,esperados:turnos*M.length,pct:M.length?hechos/(turnos*M.length)*100:null}}
+function frase(R,mo,txtPer){if(!R.std)return'Todavía no hay reportes en este periodo.';
+  const top=TIPOS.map(([k,t])=>[t,R[k]]).sort((a,b)=>b[1]-a[1])[0],m1=Object.entries(mo).sort((a,b)=>b[1]-a[1])[0];
+  return`${txtPer} se dejaron de producir <b>${fmt(R.pz)} piezas</b> (${fmt(R.kg,1)} kg). La eficiencia fue <b style="color:${efCol(R.ef)}">${pct(R.ef)}</b>. Lo que más pesa es <b>${top[0].toLowerCase()}</b> (${fmt(R.pz?top[1]/R.pz*100:0,0)}% de la pérdida)${m1?`, y el motivo número uno es <b>${esc(m1[0])}</b>`:''}.`}
+
+// ---------- piezas visuales ----------
+function barras(R){return TIPOS.map(([k,t,c])=>{const v=R[k],p=R.pz?v/R.pz*100:0;return`<div class="bar"><div class="l"><span>${t}</span><span>${fmt(v)} pz · ${fmt(p,0)}%</span></div><div class="t"><i style="width:${p}%;background:${c}"></i></div></div>`}).join('')}
+function areaCard(k,a,b,actual=true){const ms=delArea(k),R=resumen(ms,a,b),N=ahora(ms),h=ms.filter(m=>enTurno(m.id)).length,C=cumplimiento(ms,a,b);
+  return`<div class="card"><div class="ach"><h3>${ANAME[k]}</h3><span>${ms.length} máquinas</span></div>
+  <div class="efrow"><div>Eficiencia<b class="big" style="color:${efCol(R.ef)};font-size:44px">${pct(R.ef)}</b></div><div>Piezas perdidas<b>${fmt(R.pz)}</b></div><div>Kg perdidos<b>${fmt(R.kg,1)}</b></div></div>
+  ${barras(R)}
+  <div class="mini">${actual?`<div>Cavidades tapadas ahora<b style="color:var(--cav)">${N.t} <small style="font-size:14px;color:var(--mut)">de ${N.c}</small></b></div><div>Máquinas paradas ahora<b style="color:${N.par?'var(--par)':'var(--ink)'}">${N.par}</b></div>`:''}<div>Ciclo real vs estándar<b>${lentoTxt(R.lento)}</b></div><div>${actual?`Reportes turno ${turnoDe(Date.now())}<b>${h}/${ms.length}</b>`:`Cumplimiento de reporte<b>${pct(C.pct)}</b>`}</div></div></div>`}
+function tablaCiclos(M,a,b){const L=M.map(m=>{const R=perdida(m.id,a,b);return[m,R]}).filter(([m,R])=>R.ts>0);if(!L.length)return'<p class="empty">Sin reportes de ciclo.</p>';
+  return`<table class="tbl"><thead><tr><th>Máquina</th><th class="n">Estándar</th><th class="n">Real</th><th class="n">Diferencia</th><th class="n">Pz perdidas</th></tr></thead><tbody>${L.map(([m,R])=>{const cs=R.tcs/R.ts,cr=R.tcr/R.ts,d=(cr/cs-1)*100;return`<tr><td><b>${esc(m.n)}</b></td><td class="n">${fmt(cs,1)} s</td><td class="n">${fmt(cr,1)} s</td><td class="n" style="font-weight:800;color:${d>5?'var(--par)':d>2?'var(--cic)':'var(--ok)'}">${lentoTxt(d)}</td><td class="n">${fmt(R.cic)}</td></tr>`}).join('')}</tbody></table>`}
+const byId=()=>Object.fromEntries(S.maq.map(m=>[m.id,m]));
+function tablaTapadas(eps,abiertas){const B=byId();if(!eps.length)return`<p class="empty">${abiertas?'Ninguna máquina con cavidades tapadas. 👌':'Sin cavidades tapadas en este periodo.'}</p>`;
+  return`<table class="tbl"><thead><tr><th>Máquina</th><th>Tapadas</th><th>${abiertas?'Lleva':'Duró'}</th><th class="n">Pérdida</th></tr></thead><tbody>${eps.map(e=>`<tr><td><b>${esc(B[e.maq]?.n)}</b><div class="muted">${esc(e.prod||'')}</div>${e.mot?`<span class="tag">${esc(e.mot)}</span>`:''}</td><td><b style="color:var(--cav)">${e.max}</b> de ${fmt(e.vs)}</td><td>${durTxt(e.dur)}<div class="muted">desde ${fecha(e.ini)}${e.resp?'<br>reportó '+esc(e.resp):''}</div></td><td class="n">${fmt(e.pz)} pz<div class="muted">${fmt(e.kg,1)} kg</div></td></tr>`).join('')}</tbody></table>`}
+function tablaParadas(eps){const B=byId();if(!eps.length)return'<p class="empty">Sin paradas en este periodo.</p>';
+  return`<table class="tbl"><thead><tr><th>Máquina</th><th>Motivo</th><th>Duró</th><th class="n">Pérdida</th></tr></thead><tbody>${eps.map(e=>`<tr><td><b>${esc(B[e.maq]?.n)}</b><div class="muted">${esc(e.prod||'')}</div></td><td><span class="tag p">${esc(e.mot||'Sin motivo')}</span>${e.fin?'':'<div class="muted">sigue parada</div>'}</td><td>${durTxt(e.dur)}<div class="muted">desde ${fecha(e.ini)}${e.resp?'<br>reportó '+esc(e.resp):''}</div></td><td class="n">${fmt(e.pz)} pz<div class="muted">${fmt(e.kg,1)} kg</div></td></tr>`).join('')}</tbody></table>`}
+const leyenda=`<div class="leg">${TIPOS.map(([k,t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}<span><i style="background:#0f172a;height:3px;width:14px"></i>Eficiencia</span></div>`;
+
+// ---------- gráficas ----------
+let charts=[];
+function graficas(cv,a,b,M,pdf){const out=[];if(!window.Chart)return out;
+  Chart.defaults.color='#5b6678';Chart.defaults.font.family='"Red Hat Text",system-ui,sans-serif';Chart.defaults.borderColor='#e5e9f0';Chart.defaults.font.size=pdf?22:12;
+  const base=pdf?{responsive:false,animation:false,devicePixelRatio:1}:{maintainAspectRatio:false};
+  const lg={display:!!pdf,labels:{boxWidth:pdf?22:12}};
+  if(cv.dia){const dias=[];const d0=new Date(a);d0.setHours(0,0,0,0);for(let t=d0.getTime();t<b;t+=864e5)dias.push(t);
+    const RD=dias.map(t=>resumen(M,Math.max(t,a),Math.min(t+864e5,b)));
+    const lbl=dias.map(t=>new Date(t).toLocaleDateString('es-CO',{day:'numeric',month:'short'}));
+    out.push(new Chart(cv.dia,{data:{labels:lbl,datasets:[...TIPOS.map(([k,t,c])=>({type:'bar',label:t,data:RD.map(r=>Math.round(r[k])),backgroundColor:c,stack:'p',yAxisID:'y',borderRadius:3})),{type:'line',label:'Eficiencia %',data:RD.map(r=>r.ef==null?null:+r.ef.toFixed(1)),borderColor:'#0f172a',backgroundColor:'#0f172a',tension:.3,yAxisID:'y1',pointRadius:pdf?4:3,borderWidth:pdf?4:2}]},
+      options:{...base,interaction:{mode:'index',intersect:false},plugins:{legend:lg},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{callback:v=>fmt(v)}},y1:{min:0,max:100,position:'right',grid:{display:false},ticks:{callback:v=>v+'%'}}}}}))}
+  if(cv.maq){const pm=M.map(m=>[m.n,perdida(m.id,a,b)]).filter(x=>x[1].pz>0).sort((x,y)=>y[1].pz-x[1].pz);
+    out.push(new Chart(cv.maq,{type:'bar',data:{labels:pm.map(x=>x[0]),datasets:TIPOS.map(([k,t,c])=>({label:t,data:pm.map(x=>Math.round(x[1][k])),backgroundColor:c,stack:'p',borderRadius:3}))},options:{...base,indexAxis:'y',plugins:{legend:lg},scales:{x:{stacked:true,beginAtZero:true,ticks:{callback:v=>fmt(v)}},y:{stacked:true,grid:{display:false}}}}}))}
+  if(cv.mot){const mo={};for(const m of M)perdida(m.id,a,b,mo);
+    const pa=Object.entries(mo).sort((x,y)=>y[1]-x[1]).slice(0,10),tot=Object.values(mo).reduce((s,v)=>s+v,0)||1;let ac=0;
+    const colM=k=>k==='Ciclo lento'?'#0ea5e9':k==='Cambio de color'?'#c026d3':k.startsWith('Parada')?'#dc2626':'#f59e0b';
+    out.push(new Chart(cv.mot,{data:{labels:pa.map(x=>x[0].replace('Parada · ','Parada: ')),datasets:[{type:'bar',label:'Piezas perdidas',data:pa.map(x=>Math.round(x[1])),backgroundColor:pa.map(x=>colM(x[0])),borderRadius:6,yAxisID:'y'},{type:'line',label:'% acumulado',data:pa.map(x=>Math.round((ac+=x[1])/tot*100)),borderColor:'#0f172a',backgroundColor:'#0f172a',yAxisID:'y1',borderWidth:pdf?4:2,pointRadius:pdf?5:3}]},
+      options:{...base,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{maxRotation:pdf?35:60,autoSkip:false}},y:{beginAtZero:true,ticks:{callback:v=>fmt(v)}},y1:{min:0,max:100,position:'right',grid:{display:false},ticks:{callback:v=>v+'%'}}}}}))}
+  if(cv.area){const C=AREAS.map(([k,n])=>[n,resumen(delArea(k),a,b)]);
+    out.push(new Chart(cv.area,{type:'bar',data:{labels:C.map(x=>x[0]),datasets:TIPOS.map(([k,t,c])=>({label:t,data:C.map(x=>Math.round(x[1][k])),backgroundColor:c,stack:'p',borderRadius:3}))},options:{...base,indexAxis:'y',plugins:{legend:{display:true,labels:{boxWidth:pdf?22:12}}},scales:{x:{stacked:true,beginAtZero:true,ticks:{callback:v=>fmt(v)}},y:{stacked:true,grid:{display:false}}}}}))}
+  return out}
+function pintarGraficas(a,b,M){charts.forEach(c=>c.destroy());charts=[];if(!window.Chart){setTimeout(()=>{if(tab==='tab'||tab==='inf')render()},700);return}
+  const cv={};for(const k of ['dia','maq','mot','area']){const el=$('g_'+k);if(el)cv[k]=el}charts=graficas(cv,a,b,M,false)}
+
+// ---------- tablero ----------
+function rTablero(){const b=Date.now(),a=b-PER*864e5,M=maqs(),mo={},R=resumen(M,a,b,mo),N=ahora(M),hechas=M.filter(m=>enTurno(m.id)).length;
+  const txtPer=PER===1?'En las últimas 24 horas':`En los últimos ${PER} días`;
+  let h=`<div class="seg">${[[1,'Hoy'],[7,'7 días'],[30,'30 días'],[90,'90 días']].map(([d,t])=>`<button data-per="${d}" class="${PER===d?'on':''}">${t}</button>`).join('')}</div>
+  <div class="seg">${[['all','Las dos áreas'],...AREAS].map(([k,t])=>`<button data-area="${k}" class="${AREA===k?'on':''}">${t}</button>`).join('')}</div>`;
+  if(!S.ev.length)h+=`<div class="alert bl">Todavía no hay reportes. Los operadores reportan cada turno en la pestaña <b>Reportar</b>.<button class="btn s" data-demo style="min-height:46px;font-size:15px">Ver cómo se ve con datos de ejemplo</button></div>`;
+  else if(S.ev.some(e=>String(e.id).startsWith('demo')))h+=`<div class="alert cic">Estás viendo datos de ejemplo.<button class="btn s" data-nodemo style="min-height:46px;font-size:15px">Quitar datos de ejemplo</button></div>`;
+  h+=`<div class="card mt"><p class="frase" style="margin:0">${frase(R,mo,txtPer)}</p></div>
+  <div class="kpis">
+   <div class="k"><span>Eficiencia</span><b style="color:${efCol(R.ef)}">${pct(R.ef)}</b><small>lo que salió vs lo que debía salir</small></div>
+   <div class="k"><span>Piezas perdidas</span><b style="color:var(--par)">${fmt(R.pz)}</b><small>${fmt(R.kg,1)} kg</small></div>
+   <div class="k"><span>Cavidades tapadas ahora</span><b style="color:var(--cav)">${fmt(N.t)}</b><small>de ${fmt(N.c)} · ${N.par} máq. parada${N.par===1?'':'s'}</small></div>
+   <div class="k"><span>Reportes turno ${turnoDe(b)}</span><b style="color:${hechas===M.length?'var(--ok)':'var(--ink)'}">${hechas}/${M.length}</b><small>${hechas===M.length?'¡completo!':'faltan '+(M.length-hechas)}</small></div>
+  </div>
+  <div class="grid2">${AREAS.filter(([k])=>AREA==='all'||AREA===k).map(([k])=>areaCard(k,a,b)).join('')}</div>
+  <div class="grid2">
+   <div class="card"><h3>Pérdida por día</h3><div class="sub">Piezas perdidas por causa y eficiencia del día</div>${leyenda}<div class="fig mt"><canvas id="g_dia"></canvas></div></div>
+   <div class="card"><h3>Motivos que más hacen perder</h3><div class="sub">De mayor a menor; la línea negra es el % acumulado</div><div class="fig" style="height:300px"><canvas id="g_mot"></canvas></div></div>
+   <div class="card"><h3>Pérdida por máquina</h3><div class="sub">Piezas perdidas por causa</div>${leyenda.replace(/<span><i style="background:#0f172a[^]*?<\/span>/,'')}<div class="fig mt" style="height:${Math.max(260,M.length*30+50)}px"><canvas id="g_maq"></canvas></div></div>
+   <div class="card"><h3>Ciclo: estándar vs real</h3><div class="sub">Promedio del periodo</div><div class="scroll">${tablaCiclos(M,a,b)}</div></div>
+   <div class="card"><h3>Cavidades tapadas ahora</h3><div class="sub">Desde cuándo y cuánto llevan perdido</div><div class="scroll">${tablaTapadas(M.flatMap(m=>episodios(m.id)).filter(e=>!e.fin).sort((x,y)=>x.ini-y.ini),true)}</div></div>
+   <div class="card"><h3>Máquinas paradas ahora</h3><div class="sub">Motivo y tiempo parada</div><div class="scroll">${tablaParadas(M.flatMap(m=>paradas(m.id)).filter(e=>!e.fin))}</div></div>
+  </div>`;
+  $('main').innerHTML=h;pintarGraficas(a,b,M)}
+
+// ---------- reportar (operadores) ----------
+function rRegistrar(){const k=S.regArea,M=delArea(k),hechas=M.filter(m=>enTurno(m.id)).length,col=hechas===M.length?'var(--ok)':'var(--bl)';
+  const alerta=S.resp.trim()?'':'border-color:var(--cav);background:var(--cavb)';
+  let h=`<div class="f"><label for="${S.ops.length?'respSel':'resp'}">Nombre de quien diligencia el reporte</label>${S.ops.length?`<select id="respSel" style="${alerta}"><option value="">Escoge tu nombre…</option>${[...S.ops].sort((a,b)=>a.localeCompare(b)).map(n=>`<option${n===S.resp?' selected':''}>${esc(n)}</option>`).join('')}</select>`:`<input id="resp" value="${esc(S.resp)}" placeholder="Nombre y apellido" autocomplete="name" style="${alerta}">`}</div>
+  <label class="f" style="margin-bottom:0">Tu área</label>
+  <div class="areaPick" style="margin-top:6px">${AREAS.map(([a,n])=>{const ms=delArea(a),hh=ms.filter(m=>enTurno(m.id)).length;return`<button data-ra="${a}" class="${a===k?'on':''}">${n.replace('Inyección ','')}<small>${hh}/${ms.length} reportadas</small></button>`}).join('')}</div>
+  <div class="card mt"><div class="ach"><h3>Turno ${turnoDe(Date.now())}</h3><b style="font:900 26px 'Red Hat Display';color:${col}">${hechas}/${M.length}</b></div>
+  <div class="sub" style="margin:4px 0 0">${hechas===M.length?'✓ Todas las máquinas reportadas en este turno.':'Toca cada máquina y reporta cómo está. Faltan '+(M.length-hechas)+'.'}</div>
+  <div class="prog"><i style="width:${M.length?hechas/M.length*100:0}%;background:${col}"></i></div></div>
+  <div class="mgrid">`+M.map(m=>{const u=ult(m.id),t=tap(u),vs=num(u?.vs)||0,va=u&&!u.par?(num(u.va)??vs):0,ok=enTurno(m.id);
+    const cls=!u?'':u.par?'p':t?'t':'';
+    const st=!u?'<span class="muted">Sin reportes aún</span>':u.par?`<span style="color:var(--par)">Parada${u.mot?' · '+esc(u.mot):''}</span>${tap(ultProd(m.id))?`<br><span style="color:var(--cav);font-size:13px">y ${tap(ultProd(m.id))} tapada${tap(ultProd(m.id))>1?'s':''} pendiente${tap(ultProd(m.id))>1?'s':''}</span>`:''}`:t?`<span style="color:var(--cav)">${t} tapada${t>1?'s':''}</span>`:'<span style="color:var(--ok)">Todas trabajando</span>';
+    const ccTxt=u&&!u.par&&u.cc?'<br><span style="color:#c026d3;font-size:13px">🎨 En cambio de color</span>':'';
+    return`<button class="mq ${cls}" data-m="${m.id}"><b>${esc(m.n)}</b><small>${esc(u?.prod||'—')}</small>${vs&&!u.par?`<div class="dots">${Array.from({length:Math.min(vs,48)},(_,i)=>`<i class="${i>=va?'x':''}"></i>`).join('')}</div>`:''}<div class="st">${st}${ccTxt}</div><span class="pend ${ok?'si':'no'}">${ok?'✓ Reportada':'Falta reportar'}</span></button>`}).join('')+'</div>';
+  $('main').innerHTML=h}
+let F=null;
+function abrirReg(id){if(S.ops.length&&!S.ops.includes(S.resp))S.resp='';if(!S.resp.trim()){toast(S.ops.length?'Primero escoge tu nombre':'Primero escribe tu nombre');($('respSel')||$('resp'))?.focus();return}
+  const u=ult(id),lp=ultProd(id);
+  F={maq:id,prod:lp?.prod||u?.prod||'',cs:lp?.cs??u?.cs??'',vs:lp?.vs??u?.vs??'',cr:lp?.cr??lp?.cs??'',va:lp?(lp.va??lp.vs??''):(u?.vs??''),par:!!u?.par,mot:u&&u.par?u.mot||'':'',mots:lp&&tap(lp)?{...motsDe(lp)}:{},cc:!!(lp&&lp.cc&&!u?.par),obs:''};
+  $('shT').textContent=S.maq.find(x=>x.id===id).n;$('sheet').classList.add('on');pintarReg()}
+function pintarReg(){const m=S.maq.find(x=>x.id===F.maq),vs=num(F.vs),va=num(F.va),t=vs!=null&&va!=null&&va<vs?vs-va:0,u=ult(F.maq);
+  const cs=num(F.cs),c=num(F.cr)||cs,g=gramos(F.prod),pzh=t&&cs?t*3600/cs:0,lento=cs&&c>cs*1.005?(c/cs-1)*100:0,pzc=lento&&va?va*3600*(1/cs-1/c):0,pzp=F.par&&vs&&cs?vs*3600/cs:0;
+  const kgh=p=>g?` (${fmt(p*g/1000,1)} kg/h)`:'';
+  $('shB').innerHTML=`<div class="muted" style="font-size:14px;font-weight:700">${ANAME[m.area]} · Turno ${turnoDe(Date.now())} · ${esc(S.resp)}${u?'<br>Último reporte: '+fecha(u.ts):''}</div>
+  ${u?`<button class="btn s" id="igual">✓ Sigue igual que el último reporte</button><div class="muted" style="text-align:center;margin-top:8px">o cambia lo que sea distinto:</div>`:''}
+  ${u&&u.par&&!F.par&&tap(ultProd(F.maq))?`<div class="alert cav">Antes de parar tenía ${tap(ultProd(F.maq))} cavidad${tap(ultProd(F.maq))>1?'es':''} tapada${tap(ultProd(F.maq))>1?'s':''}. Si la arreglaron, sube las cavidades con +.</div>`:''}
+  <div class="f"><label>1 · ¿Cómo está la máquina?</label><div class="estado"><button data-par="0" class="ok ${!F.par?'on':''}">Produciendo</button><button data-par="1" class="pa ${F.par&&F.mot!=='Montaje'?'on':''}">Parada</button><button data-par="mj" class="mj ${F.par&&F.mot==='Montaje'?'on':''}">Montaje · cambio de referencia</button></div></div>
+  ${F.par?`${pzp?`<div class="alert par">Mientras esté parada se dejan de producir ~${fmt(pzp)} piezas por hora${kgh(pzp)}.</div>`:''}
+  ${F.mot==='Montaje'?'<div class="alert" style="background:#f1f5f9;color:#334155">🔧 Máquina en montaje (cambio de referencia). Este tiempo cuenta como parada por montaje. Cuando termine y ya produzca, repórtala <b>Produciendo</b> con la referencia nueva.</div>':`<div class="f"><label>2 · ¿Por qué está parada?</label><div class="chips">${S.motp.map(k=>`<button data-mot="${esc(k)}" class="${F.mot===k?'on':''}">${k}</button>`).join('')}</div></div>`}`
+  :`<div class="f"><label for="prod">2 · ¿Qué referencia está corriendo?</label><input id="prod" autocomplete="off" value="${esc(F.prod)}" placeholder="Escribe para buscar…"><div class="sug" id="sug" hidden></div></div>
+  <div class="two f"><div><label for="vs">Cavidades del molde</label><input id="vs" inputmode="numeric" value="${esc(F.vs)}"></div><div><label for="cs">Ciclo estándar (s)</label><input id="cs" inputmode="decimal" value="${esc(F.cs)}"></div></div>
+  <div class="f"><label>3 · ¿Cuántas cavidades están trabajando?</label><div class="step"><button data-st="-1" aria-label="Una menos">−</button><input id="va" inputmode="numeric" value="${esc(F.va)}"><button data-st="1" aria-label="Una más">+</button></div></div>
+  ${t?`<div class="alert cav">${t} cavidad${t>1?'es':''} tapada${t>1?'s':''} · se pierden ~${fmt(pzh)} piezas por hora${kgh(pzh)}</div>
+  ${motRows(t)}`:(vs?'<div class="alert ok">✓ Todas las cavidades trabajando</div>':'')}
+  <div class="f"><label for="cr">4 · Ciclo real que marca la máquina (s)</label><input id="cr" inputmode="decimal" value="${esc(F.cr)}"></div>
+  <div class="f"><label>5 · ¿Está haciendo cambio de color?</label><div class="estado"><button data-cc="0" class="ok ${!F.cc?'on':''}">No</button><button data-cc="1" class="cc ${F.cc?'on':''}">Sí, cambio de color</button></div></div>
+  ${F.cc?`<div class="alert" style="background:#fdf4ff;color:#86198f">🎨 Mientras esté en cambio de color, lo que sale de la máquina cuenta como pérdida. Cuando ya salga producto bueno, repórtala con <b>No</b>.</div>`:''}
+  ${lento?`<div class="alert" style="background:#e0f2fe;color:#075985">El ciclo va ${fmt(lento,1)}% más lento que el estándar · se pierden ~${fmt(pzc)} piezas por hora${kgh(pzc)}</div>`:''}`}
+  <div class="f"><label for="obs">Observación (opcional)</label><textarea id="obs" rows="2" placeholder="Ej. se avisó a taller">${esc(F.obs)}</textarea></div>
+  <button class="btn p" id="guardar">Guardar reporte</button>
+  ${u?`<button class="btn s" data-hist="${F.maq}" style="min-height:46px;font-size:15px">Ver o borrar reportes de esta máquina</button>`:''}`}
+function ajustarMots(t){let tot=Object.values(F.mots).reduce((a,b)=>a+b,0);for(const k of Object.keys(F.mots).reverse()){if(tot<=t)break;const q=Math.min(F.mots[k],tot-t);F.mots[k]-=q;tot-=q;if(!F.mots[k])delete F.mots[k]}}
+function motRows(t){ajustarMots(t);const tot=Object.values(F.mots).reduce((a,b)=>a+b,0),falta=t-tot;
+  const lista=[...S.mot,...Object.keys(F.mots).filter(k=>!S.mot.includes(k))];
+  return`<div class="f"><label>¿Por qué ${t>1?'están tapadas':'está tapada'}? ${t>1?'Toca el defecto de cada cavidad':'Toca el defecto'}</label>
+  <div class="muted" style="font-size:14px;font-weight:800;color:${falta?'var(--cav)':'var(--ok)'}">${falta?`Faltan ${falta} de ${t} por asignar`:`✓ ${t} de ${t} asignada${t>1?'s':''}`}</div>
+  ${lista.map(k=>{const c=F.mots[k]||0;return`<div class="mrow"><button class="mn${c?' on':''}" data-mm="${esc(k)}"><span>${esc(k)}</span>${c?`<b>${c}</b>`:''}</button>${c&&t>1?`<button class="mm" data-mmr="${esc(k)}" aria-label="Quitar una">−</button>`:''}</div>`}).join('')}</div>`}
+function nuevoEv(base){const e={id:uid(),ts:Date.now(),turno:turnoDe(Date.now()),maq:F.maq,resp:S.resp.trim(),...base};S.ev.push(e);S.pend.push(e.id);guardar();$('sheet').classList.remove('on');render();toast('✓ Reporte guardado');sync()}
+function guardarReg(){if(F.par){if(!F.mot){toast('Escoge por qué está parada');return}return nuevoEv({par:true,mot:F.mot,prod:F.prod,vs:num(F.vs),cs:num(F.cs),obs:F.obs.trim()})}
+  const vs=num(F.vs),va=num(F.va);if(!F.prod.trim()){toast('Escribe la referencia');return}if(vs==null||va==null){toast('Completa las cavidades');return}
+  if(num(F.cr)==null){toast('Escribe el ciclo real');return}if(va>vs){toast('No pueden trabajar más cavidades de las que tiene el molde');return}if(va<vs){ajustarMots(vs-va);const tot=Object.values(F.mots).reduce((a,b)=>a+b,0);if(tot<vs-va){toast(vs-va-tot===vs-va?'Escoge el defecto de las cavidades tapadas':`Falta asignar el defecto de ${vs-va-tot} cavidad${vs-va-tot>1?'es':''}`);return}}
+  nuevoEv({prod:F.prod.trim(),vs,va,cs:num(F.cs),cr:num(F.cr),...(F.cc?{cc:true}:{}),mot:va<vs?motsTxt(F.mots):'',...(va<vs?{mots:{...F.mots}}:{}),obs:F.obs.trim()})}
+
+// ---------- historial ----------
+function rSeg(){const M=maqs(),B=byId();
+  const eps=[...M.flatMap(m=>episodios(m.id).map(e=>({...e,tipo:'cav'}))),...M.flatMap(m=>colores(m.id).map(e=>({...e,tipo:'col'}))),...M.flatMap(m=>paradas(m.id).map(e=>({...e,tipo:'par'})))].sort((a,b)=>(a.fin?1:0)-(b.fin?1:0)||b.ini-a.ini).slice(0,150);
+  let h=`<div class="seg">${[['all','Las dos áreas'],...AREAS].map(([k,t])=>`<button data-area="${k}" class="${AREA===k?'on':''}">${t}</button>`).join('')}</div>
+  <div class="gh">Novedades · primero las abiertas</div>`;
+  if(!eps.length)h+='<p class="empty">Todavía no hay cavidades tapadas ni paradas registradas.</p>';
+  h+=eps.map(e=>`<div class="card mt"><div class="ach"><h3>${esc(B[e.maq]?.n)} · ${e.tipo==='cav'?`<span style="color:var(--cav)">${e.max} cavidad${e.max>1?'es':''} tapada${e.max>1?'s':''}</span>`:e.tipo==='col'?'<span style="color:#c026d3">Cambio de color</span>':'<span style="color:var(--par)">Parada</span>'}</h3>${e.fin?'<span class="tag ok">Resuelta</span>':'<span class="tag p">Abierta</span>'}</div>
+   <div class="sub">${esc(e.prod||'')}</div>
+   <div class="two" style="font-size:14.5px"><div><b>Desde</b><br>${fecha(e.ini)}</div><div><b>${e.fin?'Hasta':'Lleva'}</b><br>${e.fin?fecha(e.fin):durTxt(e.dur)}</div><div><b>Duración</b><br>${durTxt(e.dur)}</div><div><b>Pérdida</b><br>${fmt(e.pz)} pz · ${fmt(e.kg,1)} kg</div><div><b>Reportó</b><br>${esc(e.resp||'—')}</div><div><b>${e.fin?'Cerró':'Estado'}</b><br>${e.fin?esc(e.respFin||'—'):'Sigue abierta'}</div></div>
+   ${e.mot?`<div style="margin-top:8px"><span class="tag ${e.tipo==='par'?'p':''}">${esc(e.mot)}</span></div>`:''}${e.obs?`<div class="muted" style="margin-top:6px;font-size:14px">${esc(e.obs)}</div>`:''}
+   <button class="btn s" style="min-height:46px;font-size:15px" data-hist="${e.maq}">Ver todos los reportes de la máquina</button></div>`).join('');
+  $('main').innerHTML=h}
+function verHist(id){const m=S.maq.find(x=>x.id===id),l=evM(id).slice().reverse().slice(0,80);$('shT').textContent='Reportes · '+m.n;$('sheet').classList.add('on');
+  $('shB').innerHTML=l.length?'<div class="tl">'+l.map(e=>`<div><b>${fecha(e.ts)}</b> · Turno ${e.turno||turnoDe(e.ts)}${e.resp?` · <b>${esc(e.resp)}</b>`:''}<br>${e.par?`<span class="tag p">Parada${e.mot?' · '+esc(e.mot):''}</span>`:`${esc(e.prod||'')}<br>Cavidades ${fmt(num(e.va))} de ${fmt(num(e.vs))} · ciclo ${fmt(num(e.cr),1)} s (std ${fmt(num(e.cs),1)}) ${tap(e)?`<span class="tag">${tap(e)} tapada${tap(e)>1?'s':''}${e.mot?' · '+esc(e.mot):''}</span>`:'<span class="tag ok">completa</span>'}`}${e.obs?`<br><span class="muted">${esc(e.obs)}</span>`:''}<br><button class="del" data-evdel="${esc(e.id)}" style="width:auto;padding:6px 12px;margin-top:6px;font-size:13px">🗑 Borrar este reporte</button></div>`).join('')+'</div>':'<p class="empty">Sin reportes.</p>'}
+
+// ---------- informe mensual ----------
+const mesTxt=ym=>{const [y,m]=ym.split('-').map(Number);const t=new Date(y,m-1,1).toLocaleDateString('es-CO',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)};
+const rangoMes=ym=>{const [y,m]=ym.split('-').map(Number);const a=new Date(y,m-1,1).getTime(),b=new Date(y,m,1).getTime();return[a,Math.min(b,Date.now())]};
+const ymDe=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const ymAnt=ym=>{const [y,m]=ym.split('-').map(Number);return ymDe(new Date(y,m-2,1).getTime())};
+function meses(){const out=[],hoy=ymDe(Date.now());let ym=S.ev.length?ymDe(S.ev[0].ts):hoy;const ini=ymDe(Date.now()-365*864e5);if(ym<ini)ym=ini;
+  const [y0,m0]=ym.split('-').map(Number);for(let d=new Date(y0,m0-1,1);ymDe(d.getTime())<=hoy;d.setMonth(d.getMonth()+1))out.unshift(ymDe(d.getTime()));return out}
+async function asegurarMes(ym){const [a]=rangoMes(ymAnt(ym));const desde=new Date(a).toISOString().slice(0,10);if(S.desde&&desde>=S.desde)return;
+  const hasta=new Date(rangoMes(ym)[1]).toISOString().slice(0,10);if(await traerRango(desde,hasta))render()}
+function datosMes(ym){const [a,b]=rangoMes(ym),M=todas(),mo={},R=resumen(M,a,b,mo),[pa,pb]=rangoMes(ymAnt(ym)),RP=resumen(M,pa,pb),C=cumplimiento(M,a,b);
+  const tap=M.flatMap(m=>episodios(m.id)).filter(e=>cruza(e,a,b)).map(e=>{const p=perdida(e.maq,Math.max(e.ini,a),Math.min(e.fin||Date.now(),b));return{...e,pz:p.cav,kg:p.kcav}}).sort((x,y)=>y.pz-x.pz);
+  const par=M.flatMap(m=>paradas(m.id)).filter(e=>cruza(e,a,b)).map(e=>{const p=perdida(e.maq,Math.max(e.ini,a),Math.min(e.fin||Date.now(),b));return{...e,pz:p.par,kg:p.kpar}}).sort((x,y)=>y.pz-x.pz);
+  const col=M.flatMap(m=>colores(m.id)).filter(e=>cruza(e,a,b)).map(e=>{const p=perdida(e.maq,Math.max(e.ini,a),Math.min(e.fin||Date.now(),b));return{...e,pz:p.col,kg:p.kcol}}).sort((x,y)=>y.ini-x.ini);
+  const reps=S.ev.filter(e=>e.ts>=a&&e.ts<b).length;
+  return{a,b,M,mo,R,RP,C,tap,par,col,reps}}
+function opers(a,b){const B=byId(),M={};for(const e of S.ev.filter(e=>e.ts>=a&&e.ts<b)){const k=(e.resp||'Sin nombre').trim(),o=M[k.toUpperCase()]||(M[k.toUpperCase()]={n:k,c:0,m:new Set(),t:new Set(),u:0});o.c++;o.m.add(B[e.maq]?.n||e.maq);o.t.add(iniTurno(e.ts));o.u=Math.max(o.u,e.ts)}
+  return Object.values(M).sort((x,y)=>y.c-x.c).map(o=>({n:o.n,c:o.c,maq:[...o.m].join(', '),tur:o.t.size,u:o.u}))}
+function rInforme(){const L=meses();if(!MES||!L.includes(MES))MES=L[0];asegurarMes(MES);const D=datosMes(MES),{a,b,R,RP}=D;
+  const dEf=R.ef!=null&&RP.ef!=null?R.ef-RP.ef:null,dPz=RP.pz?(R.pz/RP.pz-1)*100:null;
+  const motT=Object.entries(D.mo).sort((x,y)=>y[1]-x[1]).slice(0,8),tot=Object.values(D.mo).reduce((s,v)=>s+v,0)||1;
+  let h=`<div class="f"><label for="mes">Mes del informe</label><select id="mes">${L.map(m=>`<option value="${m}"${m===MES?' selected':''}>${mesTxt(m)}</option>`).join('')}</select></div>
+  <div class="two mt"><button class="btn p" id="pdfMes" style="margin:0">Descargar presentación (PDF)</button><button class="btn s" id="csvMes" style="margin:0">Datos en Excel</button></div>
+  <div class="card mt"><h2 style="font-size:24px">Informe de ${mesTxt(MES).toLowerCase()}</h2><div class="sub">Inyección PET y Convencional · ${D.reps} reportes de operadores</div>
+   <p class="frase" style="margin:6px 0 0">${frase(R,D.mo,'En el mes')}</p></div>
+  <div class="kpis">
+   <div class="k"><span>Eficiencia</span><b style="color:${efCol(R.ef)}">${pct(R.ef)}</b><small class="delta" style="color:${dEf==null?'var(--mut)':dEf>=0?'var(--ok)':'var(--par)'}">${dEf==null?'sin mes anterior':(dEf>=0?'▲ ':'▼ ')+fmt(Math.abs(dEf),1)+' pts vs mes anterior'}</small></div>
+   <div class="k"><span>Piezas perdidas</span><b style="color:var(--par)">${fmt(R.pz)}</b><small class="delta" style="color:${dPz==null?'var(--mut)':dPz<=0?'var(--ok)':'var(--par)'}">${dPz==null?'sin mes anterior':(dPz<=0?'▼ ':'▲ ')+fmt(Math.abs(dPz),0)+'% vs mes anterior'}</small></div>
+   <div class="k"><span>Kg perdidos</span><b>${fmt(R.kg,1)}</b><small>según gramaje de la referencia</small></div>
+   <div class="k"><span>Cumplimiento de reporte</span><b style="color:${efCol(D.C.pct)}">${pct(D.C.pct)}</b><small>${fmt(D.C.hechos)} de ${fmt(D.C.esperados)} turnos-máquina</small></div>
+  </div>
+  <div class="card mt"><h3>¿En qué se perdió?</h3><div class="sub">Las tres causas de pérdida del mes</div>${barras(R)}</div>
+  <div class="grid2">${AREAS.map(([k])=>areaCard(k,a,b,false)).join('')}</div>
+  <div class="grid2">
+   <div class="card"><h3>Pérdida por día</h3><div class="sub">Piezas perdidas por causa y eficiencia del día</div>${leyenda}<div class="fig mt"><canvas id="g_dia"></canvas></div></div>
+   <div class="card"><h3>Motivos del mes</h3><div class="sub">Lo que más hizo perder</div><table class="tbl"><thead><tr><th>Motivo</th><th class="n">Piezas</th><th class="n">%</th></tr></thead><tbody>${motT.map(([k,v])=>`<tr><td>${esc(k.replace('Parada · ','Parada: '))}</td><td class="n">${fmt(v)}</td><td class="n">${fmt(v/tot*100,0)}%</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Sin pérdidas</td></tr>'}</tbody></table></div>
+   <div class="card"><h3>Pérdida por máquina</h3><div class="sub">Piezas perdidas por causa</div><div class="fig" style="height:${Math.max(260,D.M.length*30+60)}px"><canvas id="g_maq"></canvas></div></div>
+   <div class="card"><h3>Ciclo: estándar vs real</h3><div class="sub">Promedio del mes por máquina</div><div class="scroll">${tablaCiclos(D.M,a,b)}</div></div>
+   <div class="card"><h3>Cavidades tapadas del mes</h3><div class="sub">${D.tap.length} novedades · de mayor a menor pérdida</div><div class="scroll">${tablaTapadas(D.tap.slice(0,15),false)}</div></div>
+   <div class="card"><h3>Cambios de color del mes</h3><div class="sub">${D.col.length} cambio${D.col.length===1?'':'s'} · ${fmt(R.col)} piezas · ${fmt(R.kcol,1)} kg perdidos</div><div class="scroll">${D.col.length?`<table class="tbl"><thead><tr><th>Máquina</th><th>Duró</th><th class="n">Pérdida</th></tr></thead><tbody>${D.col.slice(0,15).map(e=>`<tr><td><b>${esc(byId()[e.maq]?.n)}</b><div class="muted">${esc(e.prod||'')}</div></td><td>${durTxt(e.dur)}<div class="muted">desde ${fecha(e.ini)}${e.resp?'<br>reportó '+esc(e.resp):''}</div></td><td class="n">${fmt(e.pz)} pz<div class="muted">${fmt(e.kg,1)} kg</div></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Sin cambios de color en el mes.</p>'}</div></div>
+   <div class="card"><h3>Paradas del mes</h3><div class="sub">${D.par.length} paradas · de mayor a menor pérdida</div><div class="scroll">${tablaParadas(D.par.slice(0,15))}</div></div>
+   <div class="card"><h3>Reportes por operador</h3><div class="sub">Quién diligenció el formato en el mes</div><div class="scroll"><table class="tbl"><thead><tr><th>Operador</th><th class="n">Reportes</th><th class="n">Turnos</th><th>Máquinas</th></tr></thead><tbody>${opers(a,b).map(o=>`<tr><td><b>${esc(o.n)}</b></td><td class="n">${fmt(o.c)}</td><td class="n">${o.tur}</td><td class="muted">${esc(o.maq)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Sin reportes</td></tr>'}</tbody></table></div></div>
+  </div>`;
+  $('main').innerHTML=h;pintarGraficas(a,b,D.M)}
+const loadJS=src=>new Promise((ok,ko)=>{if(document.querySelector(`script[src="${src}"]`)&&(src.includes('autotable')?window.jspdf?.jsPDF?.API?.autoTable:window.jspdf))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+async function pdfMes(){toast('Armando la presentación…');
+  try{await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')}catch(e){toast('Necesitas internet para crear el PDF');return}
+  const D=datosMes(MES),{a,b,R,RP}=D,B=byId(),{jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  const W=297,Hh=210,NAVY=[15,23,42],BLUE=[29,78,216],GR=[91,102,120];const titulo=mesTxt(MES);let pag=0;
+  const img=(tipo,w,h)=>{const off=$('off');off.innerHTML='';const c=document.createElement('canvas');c.width=w;c.height=h;off.appendChild(c);const ch=graficas({[tipo]:c},a,b,D.M,true)[0];const u=c.toDataURL('image/png');ch&&ch.destroy();off.innerHTML='';return u};
+  const slide=(t,sub)=>{if(pag++)doc.addPage();doc.setFillColor(...NAVY);doc.rect(0,0,W,22,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text(t,12,14.5);
+    doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('Cavidades · Inyección  |  '+titulo,W-12,14.5,{align:'right'});if(sub){doc.setTextColor(...GR);doc.setFontSize(12);doc.text(sub,12,31)}
+    doc.setTextColor(...GR);doc.setFontSize(9);doc.text('Soluciones Plásticas · página '+pag,W-12,Hh-6,{align:'right'});doc.setTextColor(0)};
+  const kpi=(x,y,w,lab,val,nota,col)=>{doc.setDrawColor(223,229,238);doc.setFillColor(255);doc.roundedRect(x,y,w,34,3,3,'FD');doc.setTextColor(...GR);doc.setFontSize(10.5);doc.setFont('helvetica','bold');doc.text(lab,x+5,y+8);
+    doc.setTextColor(...(col||NAVY));doc.setFontSize(24);doc.text(val,x+5,y+22);doc.setTextColor(...GR);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(nota||'',x+5,y+30);doc.setTextColor(0)};
+  const efc=v=>v==null?NAVY:v>=90?[22,163,74]:v>=80?[202,138,4]:[220,38,38];
+  const tabla=(y,head,body,opt={})=>doc.autoTable({startY:y,head:[head],body,theme:'grid',styles:{fontSize:10.5,cellPadding:2.2,textColor:20,lineColor:[223,229,238]},headStyles:{fillColor:NAVY,textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[246,248,251]},margin:{left:12,right:12},...opt});
+  const txt=s=>String(s??'').replace(/<[^>]+>/g,'');
+  // 1 portada
+  if(pag++)doc.addPage();doc.setFillColor(...NAVY);doc.rect(0,0,W,Hh,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(32);doc.text('Informe de cavidades y pérdidas',20,62);
+  doc.setFontSize(20);doc.setFont('helvetica','normal');doc.text('Inyección PET y Convencional',20,76);doc.setFontSize(26);doc.setFont('helvetica','bold');doc.setTextColor(251,191,36);doc.text(titulo,20,96);
+  doc.setTextColor(200);doc.setFontSize(12);doc.setFont('helvetica','normal');doc.text(`Soluciones Plásticas · ${D.reps} reportes de operadores · generado ${new Date().toLocaleDateString('es-CO')}`,20,110);
+  // 2 resumen
+  slide('Resumen del mes');const dEf=R.ef!=null&&RP.ef!=null?R.ef-RP.ef:null,dPz=RP.pz?(R.pz/RP.pz-1)*100:null;const kw=(W-24-18)/4;
+  kpi(12,30,kw,'Eficiencia',pct(R.ef),dEf==null?'':(dEf>=0?'+':'-')+fmt(Math.abs(dEf),1)+' pts vs mes anterior',efc(R.ef));
+  kpi(12+kw+6,30,kw,'Piezas perdidas',fmt(R.pz),dPz==null?'':(dPz>0?'+':'-')+fmt(Math.abs(dPz),0)+'% vs mes anterior',[220,38,38]);
+  kpi(12+2*(kw+6),30,kw,'Kg perdidos',fmt(R.kg,1),'según gramaje');
+  kpi(12+3*(kw+6),30,kw,'Cumplimiento de reporte',pct(D.C.pct),`${fmt(D.C.hechos)} de ${fmt(D.C.esperados)} turnos-máquina`,efc(D.C.pct));
+  doc.setFontSize(13);doc.setTextColor(...NAVY);const fr=doc.splitTextToSize(txt(frase(R,D.mo,'En el mes')),W-24);doc.text(fr,12,76);
+  let y=78+fr.length*6;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text('¿En qué se perdió?',12,y+4);y+=10;
+  TIPOS.forEach(([k,t,c],i)=>{const v=R[k],p=R.pz?v/R.pz:0,rgb=[1,3,5].map(j=>parseInt(c.slice(j,j+2),16));doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.setTextColor(...NAVY);doc.text(t,12,y+5);
+    doc.setFillColor(238,241,246);doc.roundedRect(72,y,150,7,2,2,'F');if(p>0){doc.setFillColor(...rgb);doc.roundedRect(72,y,Math.max(3,150*p),7,2,2,'F')}doc.setFont('helvetica','normal');doc.text(`${fmt(v)} pz · ${fmt(R['k'+k],1)} kg · ${fmt(p*100,0)}%`,226,y+5.5);y+=12});
+  // 3 por área
+  slide('Evaluación por área','Cómo le fue a cada área en el mes');
+  const CA=AREAS.map(([k,n])=>{const ms=delArea(k);return[n,resumen(ms,a,b),cumplimiento(ms,a,b)]}),CT=[ 'Total',R,D.C];
+  tabla(36,['',...CA.map(x=>x[0]),'Total'],[['Eficiencia',...[...CA,CT].map(x=>pct(x[1].ef))],['Piezas perdidas',...[...CA,CT].map(x=>fmt(x[1].pz))],['  · por cavidades tapadas',...[...CA,CT].map(x=>fmt(x[1].cav))],['  · por ciclo lento',...[...CA,CT].map(x=>fmt(x[1].cic))],['  · por cambio de color',...[...CA,CT].map(x=>fmt(x[1].col))],['  · por paradas',...[...CA,CT].map(x=>fmt(x[1].par))],['Kg perdidos',...[...CA,CT].map(x=>fmt(x[1].kg,1))],['Ciclo real vs estándar',...[...CA,CT].map(x=>lentoTxt(x[1].lento))],['Cumplimiento de reporte',...[...CA,CT].map(x=>pct(x[2].pct))]],
+    {columnStyles:{0:{fontStyle:'bold',cellWidth:70},1:{halign:'right'},2:{halign:'right'},3:{halign:'right',fontStyle:'bold'}},styles:{fontSize:12,cellPadding:3}});
+  {const y0=doc.lastAutoTable.finalY+5,hh=Math.min(Hh-14-y0,(W-24)*420/1600),ww=hh*1600/420;doc.addImage(img('area',1600,420),'PNG',12,y0,Math.min(W-24,ww),hh)}
+  // 4 por día
+  slide('Pérdida por día','Piezas perdidas por causa (barras) y eficiencia del día (línea negra)');doc.addImage(img('dia',1600,820),'PNG',12,36,W-24,(W-24)*820/1600);
+  // 5 por máquina
+  slide('Pérdida por máquina','Piezas perdidas por causa en cada máquina');{const hh=Math.min(160,30+D.M.length*12);doc.addImage(img('maq',1600,Math.round(1600*hh/(W-24))),'PNG',12,36,W-24,hh)}
+  // 6 motivos
+  slide('Motivos de pérdida','Pareto: de mayor a menor, con el % acumulado');doc.addImage(img('mot',1600,700),'PNG',12,34,(W-24)*.62,(W-24)*.62*700/1600);
+  {const mt=Object.entries(D.mo).sort((x,y)=>y[1]-x[1]).slice(0,10),tt=Object.values(D.mo).reduce((s,v)=>s+v,0)||1;tabla(36,['Motivo','Piezas','%'],mt.map(([k,v])=>[k.replace('Parada · ','Parada: '),fmt(v),fmt(v/tt*100,0)+'%']),{margin:{left:12+(W-24)*.62+6,right:12},styles:{fontSize:9.5,cellPadding:1.8},columnStyles:{1:{halign:'right'},2:{halign:'right'}}})}
+  // 7 ciclos
+  slide('Ciclo estándar vs real','Promedio del mes por máquina · rojo = más de 5% lento');
+  tabla(36,['Máquina','Área','Ciclo estándar (s)','Ciclo real (s)','Diferencia','Piezas perdidas por ciclo'],D.M.map(m=>{const p=perdida(m.id,a,b);if(!p.ts)return null;const cs=p.tcs/p.ts,cr=p.tcr/p.ts;return[m.n,ANAME[m.area],fmt(cs,1),fmt(cr,1),lentoTxt((cr/cs-1)*100),fmt(p.cic)]}).filter(Boolean),
+    {columnStyles:{2:{halign:'right'},3:{halign:'right'},4:{halign:'right',fontStyle:'bold'},5:{halign:'right'}},didParseCell:d=>{if(d.section==='body'&&d.column.index===4){const v=parseFloat(String(d.cell.raw).replace('+','').replace('.','').replace(',','.'));d.cell.styles.textColor=v>5?[220,38,38]:v>2?[202,138,4]:[22,163,74]}}});
+  // 8 tapadas
+  slide('Cavidades tapadas del mes',`${D.tap.length} novedades, de mayor a menor pérdida${D.tap.length>16?' · aquí las 16 que más hicieron perder (todas en el Excel)':''}`);
+  tabla(36,['Máquina','Referencia','Tapadas','Desde','Hasta','Duración','Motivo','Reportó','Piezas','Kg'],D.tap.slice(0,16).map(e=>[B[e.maq]?.n||'',e.prod||'',`${e.max} de ${fmt(e.vs)}`,fecha(e.ini),e.fin?fecha(e.fin):'Sigue tapada',durTxt(e.dur),e.mot||'',e.resp||'',fmt(e.pz),fmt(e.kg,1)]),{styles:{fontSize:8.8,cellPadding:1.8},columnStyles:{1:{cellWidth:52},8:{halign:'right'},9:{halign:'right'}}});
+  // 9 paradas
+  slide('Paradas del mes',`${D.par.length} paradas, de mayor a menor pérdida${D.par.length>16?' · aquí las 16 que más hicieron perder (todas en el Excel)':''}`);
+  tabla(36,['Máquina','Referencia','Motivo','Desde','Hasta','Duración','Reportó','Piezas','Kg','Observación'],D.par.slice(0,16).map(e=>[B[e.maq]?.n||'',e.prod||'',e.mot||'',fecha(e.ini),e.fin?fecha(e.fin):'Sigue parada',durTxt(e.dur),e.resp||'',fmt(e.pz),fmt(e.kg,1),e.obs||'']),{styles:{fontSize:8.8,cellPadding:1.8},columnStyles:{1:{cellWidth:48},7:{halign:'right'},8:{halign:'right'}}});
+  // 10 reportes por operador
+  slide('Reportes por operador','Quién diligenció el formato en el mes');
+  tabla(36,['Operador','Reportes','Máquinas','Turnos','Último reporte'],opers(a,b).map(o=>[o.n,fmt(o.c),o.maq,o.tur,fecha(o.u)]),{styles:{fontSize:11,cellPadding:2.5},columnStyles:{1:{halign:'right'}}});
+  const blob=doc.output('blob');window.__pdf=blob;compartir(blob,`Informe_cavidades_${MES}.pdf`,'application/pdf')}
+
+// ---------- excel ----------
+function csv(a,b){const B=byId();const q=v=>{v=v==null?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['REPORTES DE OPERADORES'],['Fecha','Hora','Turno','Máquina','Área','Operador','Estado','Referencia','Gramos','Cav. molde','Cav. trabajando','Cav. tapadas','Ciclo std','Ciclo real','Cambio de color','Motivo','Observación']];
+  for(const e of S.ev.filter(e=>e.ts>=a&&e.ts<b)){const d=new Date(e.ts),m=B[e.maq]||{};rows.push([d.toLocaleDateString('es-CO'),d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}),e.turno||turnoDe(e.ts),m.n||e.maq,ANAME[m.area]||'',e.resp||'',e.par?'Parada':'Produciendo',e.prod||'',fmt(gramos(e.prod),2),e.vs??'',e.par?'':e.va??'',tap(e)||'',e.cs??'',e.par?'':e.cr??'',e.cc?'Sí':'',e.mot||'',e.obs||''])}
+  rows.push([]);rows.push(['PÉRDIDAS POR MÁQUINA']);rows.push(['Máquina','Área','Eficiencia %','Piezas perdidas','Por cavidades','Por ciclo lento','Por cambio de color','Por paradas','Kg perdidos','Ciclo std prom.','Ciclo real prom.']);
+  for(const m of todas()){const R=resumen([m],a,b);rows.push([m.n,ANAME[m.area],R.ef==null?'':fmt(R.ef,1),Math.round(R.pz),Math.round(R.cav),Math.round(R.cic),Math.round(R.col),Math.round(R.par),fmt(R.kg,1),R.ts?fmt(R.tcs/R.ts,1):'',R.ts?fmt(R.tcr/R.ts,1):''])}
+  rows.push([]);rows.push(['CAVIDADES TAPADAS']);rows.push(['Máquina','Referencia','Desde','Hasta','Duración (h)','Máx. tapadas','Motivo','Reportó','Cerró','Piezas perdidas','Kg perdidos']);
+  for(const m of todas())for(const e of episodios(m.id).filter(e=>cruza(e,a,b)))rows.push([m.n,e.prod||'',fecha(e.ini),e.fin?fecha(e.fin):'Abierta',fmt(e.dur/36e5,1),e.max,e.mot,e.resp||'',e.respFin||'',Math.round(e.pz),fmt(e.kg,1)]);
+  rows.push([]);rows.push(['PARADAS']);rows.push(['Máquina','Referencia','Motivo','Desde','Hasta','Duración (h)','Reportó','Cerró','Piezas perdidas','Kg perdidos']);
+  for(const m of todas())for(const e of paradas(m.id).filter(e=>cruza(e,a,b)))rows.push([m.n,e.prod||'',e.mot,fecha(e.ini),e.fin?fecha(e.fin):'Abierta',fmt(e.dur/36e5,1),e.resp||'',e.respFin||'',Math.round(e.pz),fmt(e.kg,1)]);
+  return'﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')}
+async function compartir(blob,nombre,tipo){const file=new File([blob],nombre,{type:tipo});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:nombre});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();a.remove();toast('Descargado: '+nombre)}
+
+// ---------- ajustes ----------
+let ecat='ip';
+function rAjustes(){const opts=s=>AREAS.map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${n}</option>`).join('');
+  let h=`<div class="alert bl">Aquí se agregan o corrigen máquinas, personas, motivos y referencias. Los cambios quedan para todos los celulares.</div><div class="gh">Máquinas</div>`+S.maq.map(m=>`<div class="ed"><div style="display:flex;gap:8px"><input data-mn="${m.id}" value="${esc(m.n)}" aria-label="Nombre"><button class="del" data-mdel="${m.id}" aria-label="Eliminar">✕</button></div><div class="two f"><div><label>Área</label><select data-ma="${m.id}">${opts(m.area)}</select></div><div><label>Catálogo</label><select data-mc="${m.id}">${opts(m.cat)}</select></div></div></div>`).join('')+
+  `<div class="ed"><label>Nueva máquina</label><div style="display:flex;gap:8px"><input id="nmN" placeholder="Ej. Inyc18"><select id="nmA" style="width:160px">${opts('ic')}</select></div><button class="btn p" id="addM" style="min-height:48px">Agregar máquina</button></div>
+  <div class="gh">Personas que reportan</div><p class="muted" style="margin:6px 2px 8px">Si agregas nombres aquí, los operadores escogen su nombre de la lista en vez de escribirlo.</p>${motEd('ops')}
+  <div class="gh">Motivos (defectos) de cavidades tapadas</div>${motEd('mot')}
+  <div class="gh">Motivos de parada</div>${motEd('motp')}
+  <div class="gh">Referencias</div><div class="seg">${AREAS.map(([k,n])=>`<button data-ec="${k}" class="${ecat===k?'on':''}">${n}</button>`).join('')}</div>
+  <div class="ed f"><label>Nueva referencia en ${ANAME[ecat]}</label><input id="npN" placeholder="Nombre (ej. TA PP 28MM 2,8GR BLA)"><div class="two f"><input id="npC" inputmode="decimal" placeholder="Ciclo std (s)"><input id="npV" inputmode="numeric" placeholder="Cavidades"></div><button class="btn p" id="addP" style="min-height:48px">Agregar referencia</button></div>
+  <div class="f"><input id="pBus" placeholder="Buscar en ${S.cat[ecat].length} referencias…"></div><div id="plist"></div>`;
+  $('main').innerHTML=h;listaP('')}
+function motEd(k){return S[k].map((t,i)=>`<div class="ed" style="display:flex;gap:8px"><input data-mk="${k}" data-mi="${i}" value="${esc(t)}" aria-label="Motivo"><button class="del" data-mkd="${k}" data-mi="${i}" aria-label="Eliminar">✕</button></div>`).join('')+`<div class="ed" style="display:flex;gap:8px"><input id="nm_${k}" placeholder="${k==='mot'?'Nuevo defecto (ej. Cavidad quemada)':k==='ops'?'Nombre y apellido':'Nuevo motivo de parada'}"><button class="btn p" data-mka="${k}" style="width:auto;margin:0;padding:0 16px;min-height:50px">Agregar</button></div>`}
+function listaP(q){const w=q.toUpperCase().split(/\s+/).filter(Boolean);const L=S.cat[ecat].map((p,i)=>[p,i]).filter(([p])=>w.every(x=>p[0].toUpperCase().includes(x))).slice(0,60);
+  $('plist').innerHTML=L.map(([p,i])=>`<div class="ed"><div style="display:flex;gap:8px"><input data-pn="${i}" value="${esc(p[0])}"><button class="del" data-pdel="${i}">✕</button></div><div class="two f"><div><label>Ciclo std</label><input data-pc="${i}" inputmode="decimal" value="${esc(p[1])}"></div><div><label>Cavidades</label><input data-pv="${i}" inputmode="numeric" value="${esc(p[2])}"></div></div></div>`).join('')}
+async function pedirPin(){if(PIN)return true;const p=(prompt('Clave para editar máquinas y referencias')||'').trim();if(!p)return false;try{const r=await fetch(NUBE+'/api/pin',{headers:{'x-pin':p},cache:'no-store'});if(r.status===401){toast('Clave incorrecta');return false}}catch(e){}PIN=p;try{localStorage.setItem('spc_pin',p)}catch(e){}return true}
+const cfgCambio=()=>{S.cfgDirty=true;guardar();clearTimeout(cfgCambio.t);cfgCambio.t=setTimeout(sync,1500)};
+
+// ---------- render & eventos ----------
+function render(){document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));charts.forEach(c=>c.destroy());charts=[];
+  if(tab==='tab')rTablero();else if(tab==='reg')rRegistrar();else if(tab==='seg')rSeg();else if(tab==='inf')rInforme();else rAjustes()}
+document.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.tab){if(d.tab==='aj'&&!(await pedirPin()))return;tab=d.tab;render();scrollTo(0,0);return}
+  if(d.per){PER=+d.per;render();return}
+  if(d.area){AREA=d.area;render();return}
+  if(d.ra){S.regArea=d.ra;guardar();render();return}
+  if(d.demo!=null){window.__demo();return}
+  if(d.nodemo!=null){S.ev=S.ev.filter(e=>!String(e.id).startsWith('demo'));S.pend=S.pend.filter(id=>!String(id).startsWith('demo'));guardar();render();return}
+  if(d.m){abrirReg(d.m);return}
+  if(d.hist){verHist(d.hist);return}
+  if(d.evdel){const e=S.ev.find(x=>x.id===d.evdel);if(!e)return;if(!(await pedirPin()))return;const m=S.maq.find(x=>x.id===e.maq);
+    if(!confirm(`¿Borrar el reporte de ${m?m.n:''} del ${fecha(e.ts)}${e.resp?' ('+e.resp+')':''}? No se puede deshacer.`))return;
+    if(!S.pend.includes(e.id)&&!String(e.id).startsWith('demo')){try{const r=await api(`/eventos/${encodeURIComponent(e.id)}?ts=${e.ts}`,{method:'DELETE'});if(r.status===401){PIN='';try{localStorage.removeItem('spc_pin')}catch(x){}toast('Clave incorrecta');return}if(!r.ok){toast('No se pudo borrar. Intenta de nuevo');return}}catch(x){toast('Sin conexión: no se pudo borrar');return}}
+    S.ev=S.ev.filter(x=>x.id!==e.id);S.pend=S.pend.filter(x=>x!==e.id);guardar();verHist(e.maq);toast('🗑 Reporte borrado');return}
+  if(d.par!=null){if(d.par==='mj'){F.par=true;F.mot='Montaje'}else{const p=d.par==='1';if(p!==F.par||F.mot==='Montaje'){F.par=p;F.mot=''}}pintarReg();return}
+  if(d.cc!=null){F.cc=d.cc==='1';pintarReg();return}
+  if(d.mot){F.mot=d.mot;pintarReg();return}
+  if(d.mm!=null){const vs=num(F.vs),va=num(F.va),t=vs!=null&&va!=null&&va<vs?vs-va:0,tot=Object.values(F.mots).reduce((a,b)=>a+b,0);
+    if(t===1)F.mots={[d.mm]:1};else if(tot<t)F.mots[d.mm]=(F.mots[d.mm]||0)+1;else{toast('Ya asignaste todas. Usa − para quitar una');return}pintarReg();return}
+  if(d.mmr!=null){if(F.mots[d.mmr]>1)F.mots[d.mmr]--;else delete F.mots[d.mmr];pintarReg();return}
+  if(d.st){const vs=num(F.vs),v=(num(F.va)??vs??0)+(+d.st);F.va=String(Math.max(0,vs!=null?Math.min(vs,v):v));pintarReg();return}
+  if(d.pick!=null){const m=S.maq.find(x=>x.id===F.maq),p=S.cat[m.cat][+d.pick];F.prod=p[0];F.cs=p[1];F.vs=p[2];F.va=p[2];F.cr=p[1];pintarReg();return}
+  if(d.ec){ecat=d.ec;render();return}
+  if(d.mdel){const m=S.maq.find(x=>x.id===d.mdel);if(!confirm(`¿Eliminar ${m.n}? Sus reportes se conservan en el historial.`))return;S.maq=S.maq.filter(x=>x.id!==d.mdel);cfgCambio();render();return}
+  if(d.mka){const k=d.mka,v=$('nm_'+k).value.trim();if(!v){toast(k==='ops'?'Escribe el nombre':'Escribe el motivo');return}if(S[k].some(x=>x.toLowerCase()===v.toLowerCase())){toast('Ya existe');return}S[k].push(v);cfgCambio();render();toast(k==='ops'?'✓ Persona agregada':'✓ Motivo agregado');return}
+  if(d.mkd){const k=d.mkd,i=+d.mi;if(k!=='ops'&&S[k].length<=1){toast('Debe quedar al menos un motivo');return}if(!confirm(`¿Eliminar "${S[k][i]}"? Los reportes que ya existen no se pierden.`))return;S[k].splice(i,1);cfgCambio();render();return}
+  if(d.pdel!=null){const p=S.cat[ecat][+d.pdel];if(!confirm(`¿Eliminar ${p[0]}?`))return;S.cat[ecat].splice(+d.pdel,1);cfgCambio();listaP($('pBus').value);return}
+  switch(t.id){
+    case'shX':$('sheet').classList.remove('on');return;
+    case'bRef':setSync('↻ Actualizando…','pend');sync();return;
+    case'igual':{const u=ult(F.maq);const {id,ts,turno,resp,obs,...rest}=u;nuevoEv({...rest,obs:''});return}
+    case'guardar':return guardarReg();
+    case'pdfMes':return pdfMes();
+    case'csvMes':{const [a,b]=rangoMes(MES);return compartir(new Blob([csv(a,b)],{type:'text/csv;charset=utf-8'}),`Cavidades_${MES}.csv`,'text/csv')}
+    case'addM':{const n=$('nmN').value.trim();if(!n){toast('Escribe el nombre');return}const a=$('nmA').value;S.maq.push({id:'i'+uid(),n,area:a,cat:a});cfgCambio();render();toast('✓ '+n+' agregada');return}
+    case'addP':{const n=$('npN').value.trim().toUpperCase(),c=num($('npC').value),v=num($('npV').value);if(!n||c==null||v==null){toast('Completa nombre, ciclo y cavidades');return}S.cat[ecat].push([n,c,v]);S.cat[ecat].sort((x,y)=>x[0].localeCompare(y[0]));cfgCambio();render();toast('✓ Referencia agregada');return}
+  }});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').classList.remove('on')});
+document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
+  if(t.id==='resp'){S.resp=t.value;guardar();return}
+  if(F&&['prod','vs','cs','va','cr','obs'].includes(t.id)&&$('sheet').classList.contains('on')){F[t.id]=t.value;if(t.id==='prod')sugerir(t.value);if(['vs','va','cr','cs'].includes(t.id)){clearTimeout(pintarReg.t);pintarReg.t=setTimeout(()=>{const id=t.id,pos=t.selectionStart;pintarReg();const el=$(id);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}},800)}return}
+  if(t.id==='pBus'){listaP(t.value);return}
+  if(d.mn){const m=S.maq.find(x=>x.id===d.mn);if(t.value.trim()){m.n=t.value.trim();cfgCambio()}return}
+  if(d.mk){const v=t.value.trim();if(v){S[d.mk][+d.mi]=v;cfgCambio()}return}
+  if(d.pn!=null){S.cat[ecat][+d.pn][0]=t.value;cfgCambio();return}
+  if(d.pc!=null){const n=num(t.value);if(n!=null){S.cat[ecat][+d.pc][1]=n;cfgCambio()}return}
+  if(d.pv!=null){const n=num(t.value);if(n!=null){S.cat[ecat][+d.pv][2]=n;cfgCambio()}return}});
+document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset;if(t.id==='respSel'){S.resp=t.value;guardar();render();return}if(t.id==='mes'){MES=t.value;render();return}if(d.ma){S.maq.find(x=>x.id===d.ma).area=t.value;cfgCambio();render()}if(d.mc){S.maq.find(x=>x.id===d.mc).cat=t.value;cfgCambio()}});
+document.addEventListener('focusout',ev=>{if(ev.target.id==='prod')setTimeout(()=>{const s=$('sug');if(s)s.hidden=true},200)});
+function sugerir(q){const m=S.maq.find(x=>x.id===F.maq),s=$('sug');if(!s)return;const w=q.toUpperCase().split(/\s+/).filter(Boolean);if(!w.length){s.hidden=true;return}
+  const L=S.cat[m.cat].map((p,i)=>[p,i]).filter(([p])=>w.every(x=>p[0].toUpperCase().includes(x))).slice(0,25);
+  s.innerHTML=L.map(([p,i])=>`<button data-pick="${i}">${esc(p[0])}<br><small>${p[2]} cavidades · ciclo ${fmt(p[1],2)} s</small></button>`).join('');s.hidden=!L.length}
+window.__demo=()=>{const now=Date.now(),H=36e5;const pick=(m,i)=>S.cat[m.cat][i%S.cat[m.cat].length];const ev=[];
+  S.maq.forEach((m,k)=>{let t=now-45*24*H+k*H;const p=pick(m,k*7+3);let va=p[2];while(t<now){if(Math.random()<.25)va=Math.max(p[2]-1-Math.floor(Math.random()*3),1);else if(Math.random()<.3)va=p[2];
+    if(Math.random()<.08)ev.push({id:'demo'+uid(),ts:t,maq:m.id,resp:['Carlos Pérez','Luis Mendoza','Ana Torres','José Ruiz'][Math.floor(t/288e5)%4],turno:turnoDe(t),par:true,mot:S.motp[Math.floor(Math.random()*S.motp.length)],prod:p[0],vs:p[2],cs:p[1],obs:''});
+    else ev.push({id:'demo'+uid(),ts:t,maq:m.id,resp:['Carlos Pérez','Luis Mendoza','Ana Torres','José Ruiz'][Math.floor(t/288e5)%4],turno:turnoDe(t),prod:p[0],vs:p[2],va,cs:p[1],cr:+(p[1]*(1+Math.random()*.12)).toFixed(1),mot:va<p[2]?S.mot[Math.floor(Math.random()*S.mot.length)]:'',obs:''});t+=(6+Math.random()*12)*H}});
+  S.ev=[...S.ev.filter(e=>!String(e.id).startsWith('demo')),...ev].sort((a,b)=>a.ts-b.ts);guardar();render()};
+window.__S=()=>S;
+render();setSync('Conectando…','pend');sync();
+}
+</script>
+</body></html>
