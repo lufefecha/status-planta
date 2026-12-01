@@ -108,6 +108,7 @@ main{padding:14px 14px 0}
 .sbody{overflow:auto;padding:12px 14px calc(20px + env(safe-area-inset-bottom))}
 .ed{background:#fff;border-radius:14px;padding:12px;margin-bottom:8px}
 .ed .r1{display:flex;gap:8px}
+.mv{width:46px;flex:none;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:900;font-size:16px;color:var(--navy)}.pos{flex:none;width:26px;align-self:center;text-align:center;color:var(--mut);font:900 16px 'Red Hat Display'}
 .del{width:46px;flex:none;border-radius:12px;border:0;background:var(--stb);color:var(--st);font-weight:900;font-size:18px}
 .add{background:#fff;border:2px dashed var(--navy2);border-radius:16px;padding:14px;margin:14px 0}
 .add h4{margin:0 0 10px;font:900 16px "Red Hat Display";color:var(--navy)}
@@ -369,7 +370,7 @@ function renderEd(){
     <div class="two f"><div><label>Área</label><select id="nmA">${opts('ic')}</select></div><div><label>Catálogo de productos</label><select id="nmC">${opts('ic')}</select></div></div>
     <button class="btn p" style="width:100%;margin-top:12px" data-addm>Agregar máquina</button></div>`;
     for(const [a,n] of AREAS){const ms=S.maq.filter(m=>m.area===a);h+=`<div class="gh">${n} · ${ms.length}</div>`;
-      h+=ms.map(m=>`<div class="ed" id="ed-${m.id}"><div class="r1"><input data-mn="${m.id}" value="${esc(m.n)}" aria-label="Nombre"><button class="del" data-mdel="${m.id}" aria-label="Eliminar">✕</button></div>
+      h+=ms.map(m=>`<div class="ed" id="ed-${m.id}"><div class="r1"><b class="pos">${ms.indexOf(m)+1}</b><input data-mn="${m.id}" value="${esc(m.n)}" aria-label="Nombre"><button class="mv" data-mup="${m.id}" aria-label="Subir">▲</button><button class="mv" data-mdn="${m.id}" aria-label="Bajar">▼</button><button class="del" data-mdel="${m.id}" aria-label="Eliminar">✕</button></div>
       <div class="two f"><div><label>Área</label><select data-ma="${m.id}">${opts(m.area)}</select></div><div><label>Catálogo</label><select data-mc="${m.id}">${opts(m.cat)}</select></div></div>
       <div class="f" style="display:flex;align-items:center;gap:10px"><label style="flex:1;margin:0">Operarios por defecto <span style="font-weight:600">(vacío = el del área: ${fmt(S.oper[m.area])})</span></label><input data-mo="${m.id}" inputmode="decimal" style="width:80px;text-align:center" value="${esc(fmt(num(m.op)))}"></div></div>`).join('')}
     h+=`<button class="lnk" data-rest="maq">Restaurar lista original de máquinas</button>`;
@@ -400,6 +401,9 @@ $('sheet').addEventListener('click',ev=>{if(ev.target.id==='sheet'){$('sheet').c
     const m={id:uid(),n,area:$('nmA').value,cat:$('nmC').value};S.maq.push(m);cfgCambio();renderEd();
     const el=$('ed-'+m.id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash')}
     toast(okStore?`✓ ${n} agregada en ${ANAME[m.area]}`:'⚠ No se pudo guardar');return}
+  if(d.mup||d.mdn){const id=d.mup||d.mdn,i=S.maq.findIndex(x=>x.id===id),a=S.maq[i].area,dir=d.mup?-1:1;let j=i+dir;while(j>=0&&j<S.maq.length&&S.maq[j].area!==a)j+=dir;
+    if(j<0||j>=S.maq.length){toast(d.mup?'Ya está de primera en su área':'Ya está de última en su área');return}
+    [S.maq[i],S.maq[j]]=[S.maq[j],S.maq[i]];cfgCambio();renderEd();const el=$('ed-'+id);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}return}
   if(d.mdel){const m=S.maq.find(x=>x.id===d.mdel);if(!confirm(`¿Eliminar la máquina ${m.n}?`))return;S.maq=S.maq.filter(x=>x.id!==d.mdel);delete S.rec.reg[d.mdel];fotoDel(d.mdel);cfgCambio();renderEd();toast('Máquina eliminada');return}
   if(d.addp!=null){const n=$('npN').value.trim().toUpperCase(),c=num($('npC').value),v=num($('npV').value);if(!n||c==null||v==null){toast('Completa nombre, ciclo y cavidad');return}
     S.cat[ecat].push([n,c,v]);S.cat[ecat].sort((a,b)=>a[0].localeCompare(b[0]));cfgCambio();ebusca=n;renderEd();toast('✓ Producto agregado');return}
